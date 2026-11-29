@@ -557,9 +557,8 @@
       return challenge.id;
     });
 
-    const { data: submissions, error: submissionError } =
-      await supabaseClient
-          if (currentUser) {
+    
+    if (currentUser) {
       const { data: existingVotes, error: voteHistoryError } =
         await supabaseClient
           .from("talent_challenge_votes")
@@ -585,11 +584,15 @@
         votedChallenges.add(vote.challenge_id);
       });
     }
+
+    const { data: submissions, error: submissionError } =
+      await supabaseClient
         .from("talent_challenge_submissions")
         .select("id,challenge_id,user_id,title,description,submission_url,submitted_at")
         .in("challenge_id", challengeIds)
         .eq("submission_status", "accepted")
         .order("submitted_at", { ascending: true });
+
 
     if (submissionError) {
       console.error("Submission loading error:", submissionError);
