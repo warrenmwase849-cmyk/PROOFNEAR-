@@ -320,7 +320,7 @@ function challengeTiming(challenge) {
     challengeList.innerHTML = challenges.map(function(challenge) {
       return `
         <article class="challenge-card">
-          <span class="status">PUBLISHED</span>
+          <span class="status">${challengeTiming(challenge).phase}</span>
           <h3>${escapeHTML(challenge.title)}</h3>
           <p><strong>Category:</strong> ${escapeHTML(challenge.category || "Open Talent")}</p>
           <p>${escapeHTML(challenge.description || "Discover this creative competition.")}</p>
