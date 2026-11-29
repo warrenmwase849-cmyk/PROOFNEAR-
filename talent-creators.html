@@ -198,7 +198,36 @@ const supabaseClient = window.supabase.createClient(
 
 const message = document.getElementById("message");
 const creatorGrid = document.getElementById("creatorGrid");
+const creatorSearch = document.getElementById("creatorSearch");
+const categoryFilter = document.getElementById("categoryFilter");
+const districtFilter = document.getElementById("districtFilter");
 
+let allCreators = [];
+
+function filterCreators() {
+  const search = creatorSearch.value.trim().toLowerCase();
+  const category = categoryFilter.value.toLowerCase();
+  const district = districtFilter.value.trim().toLowerCase();
+
+  const filtered = allCreators.filter(creator => {
+    const searchableText = [
+      creator.stage_name,
+      creator.bio,
+      creator.district,
+      creator.talent_category
+    ].join(" ").toLowerCase();
+
+    return searchableText.includes(search) &&
+      (!category || creator.talent_category.toLowerCase() === category) &&
+      (!district || (creator.district || "").toLowerCase().includes(district));
+  });
+
+  displayCreators(filtered);
+}
+
+creatorSearch.addEventListener("input", filterCreators);
+categoryFilter.addEventListener("change", filterCreators);
+districtFilter.addEventListener("input", filterCreators);
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
