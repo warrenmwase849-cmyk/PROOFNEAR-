@@ -357,7 +357,11 @@ async function saveCreatorProfile(event) {
 
 document.addEventListener("DOMContentLoaded", () => {
   const photoInput = $("profilePhoto");
-
+["stageName", "talentCategory", "creatorBio",
+ "creatorDistrict", "portfolioUrl"].forEach(id => {
+  $(id).addEventListener("input", updateProfileCompletion);
+  $(id).addEventListener("change", updateProfileCompletion);
+});
   if (photoInput) {
     photoInput.addEventListener("change", () => {
       const file = photoInput.files[0];
