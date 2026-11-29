@@ -14,7 +14,47 @@ let selectedPhoto = null;
 let previewObjectUrl = null;
 
 const $ = (id) => document.getElementById(id);
+function updateProfileCompletion() {
+  const checks = [
+    ["checkName", $("stageName").value.trim().length >= 2],
+    ["checkCategory", Boolean($("talentCategory").value)],
+    ["checkBio", $("creatorBio").value.trim().length >= 30],
+    ["checkDistrict", Boolean($("creatorDistrict").value.trim())],
+    ["checkPhoto", Boolean(selectedPhoto || existingProfile?.profile_photo_url)],
+    ["checkPortfolio", Boolean($("portfolioUrl").value.trim())]
+  ];
 
+  const completed = checks.filter(item => item[1]).length;
+  const percentage = Math.round((completed / checks.length) * 100);
+
+  $("completionPercent").textContent = percentage + "%";
+  $("completionBar").style.width = percentage + "%";
+
+  checks.forEach(([id, done]) => {
+    const item = $(id);
+    item.classList.toggle("complete", done);
+    item.textContent = (done ? "✓ " : "○ ") +
+      ({
+        checkName: "Stage name",
+        checkCategory: "Talent category",
+        checkBio: "Biography (at least 30 characters)",
+        checkDistrict: "District",
+        checkPhoto: "Profile photo",
+        checkPortfolio: "Portfolio or social link"
+      }[id]);
+  });
+
+  $("completionLabel").textContent =
+    percentage === 100 ? "Profile complete" :
+    percentage >= 70 ? "Looking good!" :
+    percentage >= 40 ? "Making progress" :
+    "Getting started";
+
+  $("completionMessage").textContent =
+    percentage === 100
+      ? "Excellent! Your creator profile has all six key details."
+      : "Complete the remaining items to present your talent professionally.";
+}
 function showMessage(message, type = "info") {
   const box = $("message");
   if (!box) return;
