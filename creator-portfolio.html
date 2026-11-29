@@ -494,6 +494,7 @@ async function loadItems() {
   showMessage("Creator portfolio loaded successfully.");
 }
 
+
 async function addItem(event) {
   event.preventDefault();
 
@@ -505,39 +506,136 @@ async function addItem(event) {
   const title = $("itemTitle").value.trim();
   const type = $("itemType").value;
   const description = $("itemDescription").value.trim();
-  const mediaUrl = validUrl($("itemUrl").value.trim());
+  const file = $("mediaFile").files[0];
+  const pastedUrl = $("itemUrl").value.trim();
+  let mediaUrl = null;
+  let uploadedPath = null;
 
-  if (!title || !type || !mediaUrl) {
-    showMessage("Complete all required fields and enter a valid link.", true);
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "audio/mpeg",
+    "audio/mp4",
+    "audio/wav",
+    "audio/ogg",
+    "video/mp4",
+    "video/webm",
+    "video/quicktime"
+  ];
+
+  if (!title || !type || (!file && !pastedUrl)) {
+    showMessage("Enter a title, choose a work type and upload a file or provide a link.", true);
     return;
+  }
+
+  if (file) {
+    if (!allowedTypes.includes(file.type)) {
+      showMessage("Unsupported file. Choose a photo, audio or video file.", true);
+      return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+      showMessage("Your file must not exceed 50 MB.", true);
+      return;
+    }
+
+    if (type === "Image" && !file.type.startsWith("image/")) {
+      showMessage("For Image, please select an image file.", true);
+      return;
+    }
+
+    if ((type === "Music" || type === "Audio") &&
+        !file.type.startsWith("audio/")) {
+      showMessage("For Music or Audio, please select an audio file.", true);
+      return;
+    }
+
+    if (type === "Video" && !file.type.startsWith("video/")) {
+      showMessage("For Video, please select a video file.", true);
+      return;
+    }
+  } else {
+    mediaUrl = validUrl(pastedUrl);
+
+    if (!mediaUrl) {
+      showMessage("Please enter a valid public HTTP or HTTPS link.", true);
+      return;
+    }
   }
 
   const button = $("saveButton");
   button.disabled = true;
-  button.textContent = "Saving...";
+  button.textContent = file ? "Uploading..." : "Saving...";
 
-  const { error } = await client
-    .from("creator_portfolio_items")
-    .insert({
-      creator_user_id: currentUser.id,
-      title,
-      description,
-      media_type: type,
-      media_url: mediaUrl
-    });
+  try {
+    if (file) {
+      const extension = file.name
+        .split(".")
+        .pop()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
 
-  button.disabled = false;
-  button.textContent = "Add Portfolio Item";
+      const filePath =
+        `${currentUser.id}/creator-portfolio/${Date.now()}-${crypto.randomUUID()}.${extension}`;
 
-  if (error) {
-    showMessage("Could not save item: " + error.message, true);
-    return;
+      const { error: uploadError } = await client.storage
+        .from("talent-media")
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      uploadedPath = filePath;
+
+      const { data: publicData } = client.storage
+        .from("talent-media")
+        .getPublicUrl(filePath);
+
+      mediaUrl = publicData.publicUrl;
+    }
+
+    button.textContent = "Saving portfolio item...";
+
+    const { error: insertError } = await client
+      .from("creator_portfolio_items")
+      .insert({
+        creator_user_id: currentUser.id,
+        title,
+        description,
+        media_type: type,
+        media_url: mediaUrl
+      });
+
+    if (insertError) throw insertError;
+
+    $("portfolioForm").reset();
+    showMessage("Your portfolio work was added successfully!");
+    await loadItems();
+
+  } catch (error) {
+    console.error("Portfolio upload error:", error);
+
+    if (uploadedPath) {
+      await client.storage
+        .from("talent-media")
+        .remove([uploadedPath]);
+    }
+
+    showMessage(
+      "Could not add portfolio work: " + error.message,
+      true
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Add Portfolio Item";
   }
-
-  $("portfolioForm").reset();
-  showMessage("Portfolio item added successfully!");
-  await loadItems();
 }
+
 
 async function deleteItem(itemId) {
   if (!isOwner || !confirm("Delete this portfolio item?")) return;
