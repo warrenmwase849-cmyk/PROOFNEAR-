@@ -226,6 +226,27 @@ function challengeTiming(challenge) {
       `;
     }
 
+        const timing = challengeTiming(challenge);
+
+    if (
+      registration &&
+      registration.registration_status === "registered" &&
+      !timing.submissionsOpen
+    ) {
+      return `
+        <button class="action-button" disabled>
+          ${timing.phase === "UPCOMING"
+            ? "Submissions Not Open Yet"
+            : "Submission Deadline Passed"}
+        </button>
+        <p class="message">
+          ${timing.phase === "UPCOMING"
+            ? "Submissions open on " + formatDate(challenge.starts_at) + "."
+            : "This challenge is closed. New submissions are no longer accepted."}
+        </p>
+      `;
+    }
+
     if (registration && registration.registration_status === "registered") {
       return `
         <button class="action-button"
