@@ -241,222 +241,226 @@
   <p>© 2026 PROOFNEAR. Connecting people to opportunities.</p>
 </footer>
 
-<script>
-  const SUPABASE_URL = "https://hzxaamykvnvfillpkfom.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_G2EnYQpTGlkQkGVWn6yqlQ_2gaKnvbH";
+const SUPABASE_URL = "https://hzxaamykvnvfillpkfom.supabase.co";
+const SUPABASE_KEY = "sb_publishable_G2EnYQpTGlkQkGVWn6yqlQ_2gaKnvbH";
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-  const challengeList = document.getElementById("challenge-list");
-  const accountStatus = document.getElementById("account-status");
+const challengeList = document.getElementById("challenge-list");
+const accountStatus = document.getElementById("account-status");
 
-  let currentUser = null;
-  const votedChallenges = new Set();
+let currentUser = null;
+let votedChallenges = new Set();
+let pageLoadVersion = 0;
 
-  function formatDate(value) {
-    if (!value) return "Not specified";
+function formatDate(value) {
+  if (!value) return "Not specified";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Not specified"
+    : date.toLocaleString();
+}
 
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-      return "Not specified";
-    }
-
-    return date.toLocaleString();
-  }
-
-  function safeHttpUrl(value) {
-    try {
-      const url = new URL(value);
-
-      if (url.protocol === "https:" || url.protocol === "http:") {
-        return url.href;
-      }
-    } catch (error) {
-      return null;
-    }
-
+function safeHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol)
+      ? url.href
+      : null;
+  } catch {
     return null;
   }
+}
 
-  function showMessage(element, message, type) {
-    element.textContent = message;
-    element.className = "message " + (type || "");
+function showMessage(element, message, type) {
+  element.textContent = message;
+  element.className = "message " + (type || "");
+}
+
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined && text !== null) {
+    element.textContent = text;
   }
+  return element;
+}
 
-  function createElement(tag, className, text) {
-    const element = document.createElement(tag);
+function updateAccountStatus() {
+  accountStatus.replaceChildren();
 
-    if (className) {
-      element.className = className;
-    }
-
-    if (text !== undefined && text !== null) {
-      element.textContent = text;
-    }
-
-    return element;
-  }
-
-  function updateAccountStatus() {
-    accountStatus.replaceChildren();
-
-    if (currentUser) {
-      accountStatus.appendChild(
-        createElement("strong", "", "You are signed in.")
-      );
-
-      accountStatus.appendChild(
-        createElement(
-          "p",
-          "muted",
-          "You can vote once in each active challenge."
-        )
-      );
-    } else {
-      accountStatus.appendChild(
-        createElement("strong", "", "Sign in to cast your vote.")
-      );
-
-      accountStatus.appendChild(
-        createElement(
-          "p",
-          "muted",
-          "Open PROOFNEAR, sign in to your account, then return to this page."
-        )
-      );
-
-      const link = createElement("a", "sign-in-link", "Open PROOFNEAR");
-      link.href = "index.html";
-      accountStatus.appendChild(link);
-    }
-  }
-
-  async function loadCurrentUser() {
-    const { data, error } = await supabaseClient.auth.getUser();
-    if (error) {
-      console.warn("Could not check current account:", error.message);
-      currentUser = null;
-    } else {
-      currentUser = data.user || null;
-    }
-
-    updateAccountStatus();
-  }
-
-  function renderEntry(submission, challengeId) {
-    const card = createElement("article", "entry");
-
-    card.appendChild(
-      createElement("h4", "", submission.title || "Untitled submission")
+  if (currentUser) {
+    accountStatus.appendChild(
+      createElement("strong", "", "You are signed in.")
     );
-
-    if (submission.description) {
-      card.appendChild(
-        createElement("p", "", submission.description)
-      );
-    }
-
-    card.appendChild(
+    accountStatus.appendChild(
+      createElement("p", "muted", "You can vote once in each active challenge.")
+    );
+  } else {
+    accountStatus.appendChild(
+      createElement("strong", "", "Sign in to cast your vote.")
+    );
+    accountStatus.appendChild(
       createElement(
-        "div",
-        "small-note",
-        "Submitted: " + formatDate(submission.submitted_at)
+        "p",
+        "muted",
+        "Open PROOFNEAR, sign in to your account, then return to this page."
       )
     );
 
-    const workUrl = safeHttpUrl(submission.submission_url);
+    const link = createElement("a", "sign-in-link", "Open PROOFNEAR");
+    link.href = "index.html";
+    accountStatus.appendChild(link);
+  }
+}
 
-    if (workUrl) {
-      const link = createElement("a", "entry-link", "View creative submission ↗");
-      link.href = workUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      card.appendChild(link);
-    } else {
-      card.appendChild(
-        createElement("p", "small-note", "No valid public work link is available.")
-      );
-    }
+async function loadCurrentUser() {
+  const { data, error } = await supabaseClient.auth.getUser();
 
-    const voteButton = createElement("button", "vote-button", "Vote for this entry");
-    voteButton.type = "button";
-
-    const message = createElement("div", "message", "");
-
-    const isOwnEntry =
-      currentUser && submission.user_id === currentUser.id;
-
-    if (isOwnEntry) {
-      voteButton.disabled = true;
-      voteButton.textContent = "Your own submission";
-      message.textContent = "You cannot vote for your own entry.";
-    } else if (!currentUser) {
-      voteButton.disabled = true;
-      voteButton.textContent = "Sign in to vote";
-    } else if (votedChallenges.has(challengeId)) {
-      voteButton.disabled = true;
-      voteButton.textContent = "Already voted in this challenge";
-    }
-
-    voteButton.addEventListener("click", async function() {
-      await castVote(submission, challengeId, voteButton, message);
-    });
-
-    card.appendChild(voteButton);
-    card.appendChild(message);
-
-    return card;
+  if (error) {
+    console.warn("Account check failed:", error.message);
+    currentUser = null;
+  } else {
+    currentUser = data.user || null;
   }
 
-  async function castVote(submission, challengeId, button, message) {
-    if (!currentUser) {
-      showMessage(
-        message,
-        "Please sign in to your PROOFNEAR account before voting.",
-        "error"
-      );
-      return;
-    }
+  updateAccountStatus();
+}
 
-    if (submission.user_id === currentUser.id) {
-      showMessage(message, "You cannot vote for your own submission.", "error");
-      return;
-    }
+function renderEntry(submission, challengeId) {
+  const card = createElement("article", "entry");
 
-    if (votedChallenges.has(challengeId)) {
-      showMessage(
-        message,
-        "You have already voted in this challenge.",
-        "error"
-      );
-      return;
-    }
+  card.appendChild(
+    createElement("h4", "", submission.title || "Untitled submission")
+  );
 
-    const confirmed = window.confirm(
-      "Cast your one vote for this entry? You cannot change your vote afterwards."
+  if (submission.description) {
+    card.appendChild(createElement("p", "", submission.description));
+  }
+
+  card.appendChild(
+    createElement(
+      "div",
+      "small-note",
+      "Submitted: " + formatDate(submission.submitted_at)
+    )
+  );
+
+  const workUrl = safeHttpUrl(submission.submission_url);
+
+  if (workUrl) {
+    const link = createElement("a", "entry-link", "View creative submission ↗");
+    link.href = workUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    card.appendChild(link);
+  } else {
+    card.appendChild(
+      createElement("p", "small-note", "No valid public work link is available.")
     );
+  }
 
-    if (!confirmed) return;
+  const voteButton = createElement(
+    "button",
+    "vote-button",
+    "Vote for this entry"
+  );
+  voteButton.type = "button";
 
+  const message = createElement("div", "message", "");
+
+  if (currentUser && submission.user_id === currentUser.id) {
+    voteButton.disabled = true;
+    voteButton.textContent = "Your own submission";
+    message.textContent = "You cannot vote for your own entry.";
+  } else if (!currentUser) {
+    voteButton.disabled = true;
+    voteButton.textContent = "Sign in to vote";
+  } else if (votedChallenges.has(challengeId)) {
+    voteButton.disabled = true;
+    voteButton.textContent = "Already voted in this challenge";
+  }
+
+  voteButton.addEventListener("click", async function() {
+    await castVote(submission, challengeId, voteButton, message);
+  });
+
+  card.appendChild(voteButton);
+  card.appendChild(message);
+
+  return card;
+}
+
+function disableOtherChallengeButtons(challengeId) {
+  const sections = Array.from(
+    challengeList.querySelectorAll(".challenge-card")
+  );
+
+  const section = sections.find(
+    item => item.dataset.challengeId === challengeId
+  );
+
+  if (!section) return;
+
+  section.querySelectorAll(".vote-button").forEach(function(button) {
     button.disabled = true;
-    button.textContent = "Submitting vote...";
 
+    if (button.textContent !== "Vote submitted successfully") {
+      button.textContent = "Already voted in this challenge";
+    }
+  });
+}
+
+async function castVote(submission, challengeId, button, message) {
+  if (!currentUser) {
+    showMessage(message, "Please sign in before voting.", "error");
+    return;
+  }
+
+  if (submission.user_id === currentUser.id) {
+    showMessage(message, "You cannot vote for your own entry.", "error");
+    return;
+  }
+
+  if (votedChallenges.has(challengeId)) {
+    showMessage(
+      message,
+      "You have already voted in this challenge.",
+      "error"
+    );
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Cast your one vote for this entry? You cannot change your vote afterwards."
+  );
+
+  if (!confirmed) return;
+
+  const votingUserId = currentUser.id;
+
+  button.disabled = true;
+  button.textContent = "Submitting vote...";
+
+  try {
     const { error } = await supabaseClient
       .from("talent_challenge_votes")
       .insert({
         challenge_id: challengeId,
         submission_id: submission.id,
-        voter_id: currentUser.id
+        voter_id: votingUserId
       });
+
+    if (currentUser?.id !== votingUserId) {
+      return;
+    }
 
     if (error) {
       if (error.code === "23505") {
         votedChallenges.add(challengeId);
-        button.textContent = "Already voted in this challenge";
         showMessage(
           message,
           "Our records show that your account has already voted in this challenge.",
@@ -473,14 +477,16 @@
 
       showMessage(
         message,
-        "Your vote could not be submitted. " + error.message,
+        "Your vote could not be submitted. Please try again.",
         "error"
       );
       return;
     }
 
     votedChallenges.add(challengeId);
+
     button.textContent = "Vote submitted successfully";
+
     showMessage(
       message,
       "Thank you! Your vote has been recorded.",
@@ -488,31 +494,36 @@
     );
 
     disableOtherChallengeButtons(challengeId);
+
+  } catch (error) {
+    console.error("Unexpected voting error:", error);
+
+    if (currentUser?.id === votingUserId) {
+      button.disabled = false;
+      button.textContent = "Vote for this entry";
+
+      showMessage(
+        message,
+        "A connection problem prevented your vote from being confirmed. Please check your voting history before trying again.",
+        "error"
+      );
+    }
   }
+}
 
-  function disableOtherChallengeButtons(challengeId) {
-    const section = document.querySelector(
-      '[data-challenge-id="' + challengeId + '"]'
-    );
+async function loadVotingPage() {
+  const loadVersion = ++pageLoadVersion;
+  const loadingUserId = currentUser?.id || null;
 
-    if (!section) return;
+  const isCurrentLoad = () =>
+    loadVersion === pageLoadVersion &&
+    (currentUser?.id || null) === loadingUserId;
 
-    const buttons = section.querySelectorAll(".vote-button");
+  challengeList.replaceChildren(
+    createElement("div", "loading-state", "Loading active challenges...")
+  );
 
-    buttons.forEach(function(button) {
-      button.disabled = true;
-
-      if (button.textContent !== "Vote submitted successfully") {
-        button.textContent = "Already voted in this challenge";
-      }
-    });
-  }
-
-  async function loadVotingPage() {
-    challengeList.replaceChildren(
-      createElement("div", "loading-state", "Loading active challenges...")
-    );
-
+  try {
     const now = new Date().toISOString();
 
     const { data: challenges, error: challengeError } =
@@ -523,6 +534,8 @@
         .lte("starts_at", now)
         .order("starts_at", { ascending: false });
 
+    if (!isCurrentLoad()) return;
+
     if (challengeError) {
       console.error("Challenge loading error:", challengeError);
 
@@ -530,8 +543,7 @@
         createElement(
           "div",
           "empty-state",
-          "Challenges could not be loaded. Please refresh and try again. " +
-          challengeError.message
+          "Challenges could not be loaded. Please refresh and try again."
         )
       );
       return;
@@ -553,37 +565,38 @@
       return;
     }
 
-    const challengeIds = activeChallenges.map(function(challenge) {
-      return challenge.id;
-    });
+    const challengeIds = activeChallenges.map(challenge => challenge.id);
 
-    
-    if (currentUser) {
-      const { data: existingVotes, error: voteHistoryError } =
-        await supabaseClient
-          .from("talent_challenge_votes")
-          .select("challenge_id")
-          .eq("voter_id", currentUser.id)
-          .in("challenge_id", challengeIds);
+    const existingVotes = [];
 
-      if (voteHistoryError) {
-        console.error("Vote history loading error:", voteHistoryError);
+    if (loadingUserId) {
+      const { data, error } = await supabaseClient
+        .from("talent_challenge_votes")
+        .select("challenge_id")
+        .eq("voter_id", loadingUserId)
+        .in("challenge_id", challengeIds);
+
+      if (!isCurrentLoad()) return;
+
+      if (error) {
+        console.error("Vote history loading error:", error);
 
         challengeList.replaceChildren(
           createElement(
             "div",
             "empty-state",
-            "Your voting history could not be checked. Please refresh and try again before voting. " +
-            voteHistoryError.message
+            "Your voting history could not be checked. Please refresh and try again before voting."
           )
         );
         return;
       }
 
-      (existingVotes || []).forEach(function(vote) {
-        votedChallenges.add(vote.challenge_id);
-      });
+      existingVotes.push(...(data || []));
     }
+
+    votedChallenges = new Set(
+      existingVotes.map(vote => vote.challenge_id)
+    );
 
     const { data: submissions, error: submissionError } =
       await supabaseClient
@@ -593,6 +606,7 @@
         .eq("submission_status", "accepted")
         .order("submitted_at", { ascending: true });
 
+    if (!isCurrentLoad()) return;
 
     if (submissionError) {
       console.error("Submission loading error:", submissionError);
@@ -601,7 +615,7 @@
         createElement(
           "div",
           "empty-state",
-          "Accepted entries could not be loaded. " + submissionError.message
+          "Accepted entries could not be loaded. Please try again."
         )
       );
       return;
@@ -613,9 +627,7 @@
       const section = createElement("section", "challenge-card");
       section.dataset.challengeId = challenge.id;
 
-      section.appendChild(
-        createElement("span", "pill", "Voting open")
-      );
+      section.appendChild(createElement("span", "pill", "Voting open"));
 
       section.appendChild(
         createElement("h3", "", challenge.title || "Untitled challenge")
@@ -634,7 +646,9 @@
           "div",
           "meta",
           "Voting closes: " +
-          (challenge.ends_at ? formatDate(challenge.ends_at) : "No closing date specified")
+          (challenge.ends_at
+            ? formatDate(challenge.ends_at)
+            : "No closing date specified")
         )
       );
 
@@ -644,17 +658,13 @@
         );
       }
 
-      const entriesTitle = createElement(
-        "h4",
-        "entries-title",
-        "Accepted entries"
+      section.appendChild(
+        createElement("h4", "entries-title", "Accepted entries")
       );
 
-      section.appendChild(entriesTitle);
-
-      const challengeSubmissions = (submissions || []).filter(function(item) {
-        return item.challenge_id === challenge.id;
-      });
+      const challengeSubmissions = (submissions || []).filter(
+        item => item.challenge_id === challenge.id
+      );
 
       if (!challengeSubmissions.length) {
         section.appendChild(
@@ -672,24 +682,49 @@
 
       challengeList.appendChild(section);
     });
+
+  } catch (error) {
+    if (!isCurrentLoad()) return;
+
+    console.error("Voting page loading error:", error);
+
+    challengeList.replaceChildren(
+      createElement(
+        "div",
+        "empty-state",
+        "The voting page could not be loaded. Please refresh and try again."
+      )
+    );
+  }
+}
+
+supabaseClient.auth.onAuthStateChange(function(event, session) {
+  const nextUser = session?.user || null;
+  const previousUserId = currentUser?.id || null;
+  const nextUserId = nextUser?.id || null;
+
+  currentUser = nextUser;
+
+  if (previousUserId !== nextUserId) {
+    votedChallenges = new Set();
   }
 
-  supabaseClient.auth.onAuthStateChange(function(event, session) {
-    currentUser = session ? session.user : null;
-    updateAccountStatus();
+  updateAccountStatus();
 
-    if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+  if (event === "SIGNED_IN" || event === "SIGNED_OUT" ||
+      event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+    queueMicrotask(function() {
       loadVotingPage();
-    }
-  });
-
-  async function initialisePage() {
-    await loadCurrentUser();
-    await loadVotingPage();
+    });
   }
+});
 
-  initialisePage();
-</script>
+async function initialisePage() {
+  await loadCurrentUser();
+  await loadVotingPage();
+}
+
+initialisePage();
 
 </body>
   </html>
