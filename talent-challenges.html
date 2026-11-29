@@ -212,13 +212,17 @@ function challengeTiming(challenge) {
   };
 }
   
+
   function actionArea(challenge) {
     const registration = existingRegistrations[challenge.id];
     const submission = existingSubmissions[challenge.id];
+    const timing = challengeTiming(challenge);
 
     if (submission) {
       return `
-        <button class="action-button" disabled>Entry Submitted</button>
+        <button class="action-button" disabled>
+          Entry Submitted
+        </button>
         <p class="message success-message">
           Your work has been received. Status:
           ${escapeHTML(submission.submission_status)}
@@ -226,48 +230,22 @@ function challengeTiming(challenge) {
       `;
     }
 
-        const timing = challengeTiming(challenge);
-
-    if (
-    
-    if (registration) {
-      return `
-        <button class="action-button" disabled>
-          Registration ${escapeHTML(registration.registration_status)}
-        </button>
-      `;
-    }
-
-    if (!timing.registrationOpen) {
-      return `
-        <button class="action-button" disabled>
-          Challenge Closed
-        </button>
-        <p class="message">
-          The registration deadline for this challenge has passed.
-        </p>
-      `;
-    }
-
-    return `
-      <button class="action-button"
-        data-challenge-id="${escapeHTML(challenge.id)}">
-        Register for This Challenge
-      </button>
-
-          ${timing.phase === "UPCOMING"
-            ? "Submissions Not Open Yet"
-            : "Submission Deadline Passed"}
-        </button>
-        <p class="message">
-          ${timing.phase === "UPCOMING"
-            ? "Submissions open on " + formatDate(challenge.starts_at) + "."
-            : "This challenge is closed. New submissions are no longer accepted."}
-        </p>
-      `;
-    }
-
     if (registration && registration.registration_status === "registered") {
+      if (!timing.submissionsOpen) {
+        return `
+          <button class="action-button" disabled>
+            ${timing.phase === "UPCOMING"
+              ? "Submissions Not Open Yet"
+              : "Submission Deadline Passed"}
+          </button>
+          <p class="message">
+            ${timing.phase === "UPCOMING"
+              ? "Submissions open on " + formatDate(challenge.starts_at) + "."
+              : "This challenge is closed. New submissions are no longer accepted."}
+          </p>
+        `;
+      }
+
       return `
         <button class="action-button"
           data-open-submission="${escapeHTML(challenge.id)}">
@@ -332,6 +310,17 @@ function challengeTiming(challenge) {
         <button class="action-button" disabled>
           Registration ${escapeHTML(registration.registration_status)}
         </button>
+      `;
+    }
+
+    if (!timing.registrationOpen) {
+      return `
+        <button class="action-button" disabled>
+          Challenge Closed
+        </button>
+        <p class="message">
+          The registration deadline for this challenge has passed.
+        </p>
       `;
     }
 
