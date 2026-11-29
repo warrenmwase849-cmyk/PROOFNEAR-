@@ -337,7 +337,32 @@
 
   async function loadCurrentUser() {
     const { data, error } = await supabaseClient.auth.getUser();
+    if (currentUser) {
+      const { data: existingVotes, error: voteHistoryError } =
+        await supabaseClient
+          .from("talent_challenge_votes")
+          .select("challenge_id")
+          .eq("voter_id", currentUser.id)
+          .in("challenge_id", challengeIds);
 
+      if (voteHistoryError) {
+        console.error("Vote history loading error:", voteHistoryError);
+
+        challengeList.replaceChildren(
+          createElement(
+            "div",
+            "empty-state",
+            "Your voting history could not be checked. Please refresh and try again before voting. " +
+            voteHistoryError.message
+          )
+        );
+        return;
+      }
+
+      (existingVotes || []).forEach(function(vote) {
+        votedChallenges.add(vote.challenge_id);
+      });
+    }
     if (error) {
       console.warn("Could not check current account:", error.message);
       currentUser = null;
