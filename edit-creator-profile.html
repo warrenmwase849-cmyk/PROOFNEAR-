@@ -122,6 +122,59 @@
       padding: 22px;
       color: #687a71;
     }
+    .completion-card {
+  background: #f2f8f4;
+  border: 1px solid #d7e8dc;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 20px 0;
+}
+
+.completion-score {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  font-weight: bold;
+}
+
+#completionPercent {
+  font-size: 28px;
+  color: #075e54;
+}
+
+.completion-track {
+  height: 12px;
+  background: #dce8df;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.completion-fill {
+  height: 100%;
+  width: 0%;
+  background: #087466;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+#completionChecklist {
+  padding-left: 22px;
+  line-height: 1.9;
+  color: #687a71;
+}
+
+#completionChecklist li.complete {
+  color: #087466;
+  font-weight: bold;
+}
+
+@media (max-width: 480px) {
+  .completion-card {
+    padding: 14px;
+  }
+}
   </style>
 </head>
 
