@@ -437,10 +437,30 @@ function challengeTiming(challenge) {
     }
   }
 
+  
   async function registerForChallenge(challengeId, button) {
     const message = document.getElementById("registration-" + challengeId);
 
+    const challenge = loadedChallenges.find(function(item) {
+      return item.id === challengeId;
+    });
+
+    if (!challenge) {
+      message.className = "message error-message";
+      message.textContent = "Challenge details could not be verified. Please refresh.";
+      return;
+    }
+
+    if (!challengeTiming(challenge).registrationOpen) {
+      button.disabled = true;
+      button.textContent = "Challenge Closed";
+      message.className = "message error-message";
+      message.textContent = "The registration deadline has passed.";
+      return;
+    }
+
     button.disabled = true;
+
     button.textContent = "Checking account...";
 
     try {
