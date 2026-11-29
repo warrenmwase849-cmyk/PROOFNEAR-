@@ -585,6 +585,32 @@
 
     const { data: submissions, error: submissionError } =
       await supabaseClient
+          if (currentUser) {
+      const { data: existingVotes, error: voteHistoryError } =
+        await supabaseClient
+          .from("talent_challenge_votes")
+          .select("challenge_id")
+          .eq("voter_id", currentUser.id)
+          .in("challenge_id", challengeIds);
+
+      if (voteHistoryError) {
+        console.error("Vote history loading error:", voteHistoryError);
+
+        challengeList.replaceChildren(
+          createElement(
+            "div",
+            "empty-state",
+            "Your voting history could not be checked. Please refresh and try again before voting. " +
+            voteHistoryError.message
+          )
+        );
+        return;
+      }
+
+      (existingVotes || []).forEach(function(vote) {
+        votedChallenges.add(vote.challenge_id);
+      });
+    }
         .from("talent_challenge_submissions")
         .select("id,challenge_id,user_id,title,description,submission_url,submitted_at")
         .in("challenge_id", challengeIds)
