@@ -197,7 +197,13 @@ bookingLink.className = "portfolio";
 bookingLink.href =
   "creator-request.html?id=" + encodeURIComponent(creator.user_id);
 bookingLink.textContent = "Book / Contact This Creator";
+const creativePortfolioLink = document.createElement("a");
+creativePortfolioLink.className = "portfolio";
+creativePortfolioLink.href =
+  "creator-portfolio.html?id=" + encodeURIComponent(creator.user_id);
+creativePortfolioLink.textContent = "View Creative Portfolio";
 
+profile.appendChild(creativePortfolioLink);
 profile.appendChild(bookingLink);
   profile.hidden = false;
   message.textContent = "Creator profile loaded successfully.";
