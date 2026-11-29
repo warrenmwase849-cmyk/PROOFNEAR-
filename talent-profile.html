@@ -293,24 +293,47 @@ function safeUrl(value) {
 function showProfile(creator) {
   profile.replaceChildren();
 
+  const photoWrap = document.createElement("div");
+  photoWrap.className = "profile-photo-wrap";
+
+  const initials = (creator.stage_name || "Creator")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(word => word.charAt(0).toUpperCase())
+    .join("");
+
+  function createAvatar() {
+    const avatar = document.createElement("div");
+    avatar.className = "profile-avatar";
+    avatar.textContent = initials || "C";
+    avatar.setAttribute("aria-label", "Creator profile placeholder");
+    return avatar;
+  }
+
   const photoUrl = safeUrl(creator.profile_photo_url);
 
   if (photoUrl) {
     const image = document.createElement("img");
+    image.className = "profile-photo";
     image.src = photoUrl;
-    image.alt = creator.stage_name;
-    image.onerror = () => image.remove();
-    profile.appendChild(image);
+    image.alt = creator.stage_name || "Creator profile photo";
+    image.onerror = () => image.replaceWith(createAvatar());
+    photoWrap.appendChild(image);
+  } else {
+    photoWrap.appendChild(createAvatar());
   }
 
   const name = document.createElement("h1");
-  name.textContent = creator.stage_name;
+  name.className = "profile-name";
+  name.textContent = creator.stage_name || "Creator";
 
   const category = document.createElement("p");
   category.className = "category";
-  category.textContent = creator.talent_category;
+  category.textContent = creator.talent_category || "Creative Talent";
 
   const district = document.createElement("p");
+  district.className = "profile-details";
   district.textContent =
     "District: " + (creator.district || "Not provided");
 
@@ -321,35 +344,43 @@ function showProfile(creator) {
   bio.className = "bio";
   bio.textContent = creator.bio || "No biography provided.";
 
-  profile.append(name, category, district, heading, bio);
+  profile.append(photoWrap, name, category, district, heading, bio);
+
+  const actions = document.createElement("div");
+  actions.className = "profile-actions";
 
   const portfolioUrl = safeUrl(creator.portfolio_url);
 
   if (portfolioUrl) {
     const link = document.createElement("a");
-    link.className = "portfolio";
+    link.className = "profile-action";
     link.href = portfolioUrl;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "View Portfolio";
-    profile.appendChild(link);
+    actions.appendChild(link);
   }
-const bookingLink = document.createElement("a");
-bookingLink.className = "portfolio";
-bookingLink.href =
-  "creator-request.html?id=" + encodeURIComponent(creator.user_id);
-bookingLink.textContent = "Book / Contact This Creator";
-const creativePortfolioLink = document.createElement("a");
-creativePortfolioLink.className = "portfolio";
-creativePortfolioLink.href =
-  "creator-portfolio.html?id=" + encodeURIComponent(creator.user_id);
-creativePortfolioLink.textContent = "View Creative Portfolio";
 
-profile.appendChild(creativePortfolioLink);
-profile.appendChild(bookingLink);
+  const creativePortfolioLink = document.createElement("a");
+  creativePortfolioLink.className = "profile-action";
+  creativePortfolioLink.href =
+    "creator-portfolio.html?id=" +
+    encodeURIComponent(creator.user_id);
+  creativePortfolioLink.textContent = "View Creative Portfolio";
+
+  const bookingLink = document.createElement("a");
+  bookingLink.className = "profile-action primary";
+  bookingLink.href =
+    "creator-request.html?id=" +
+    encodeURIComponent(creator.user_id);
+  bookingLink.textContent = "Book / Contact This Creator";
+
+  actions.append(creativePortfolioLink, bookingLink);
+  profile.appendChild(actions);
+
   profile.hidden = false;
   message.textContent = "Creator profile loaded successfully.";
-}
+                      }
 
 async function loadProfile() {
   const params = new URLSearchParams(window.location.search);
