@@ -381,6 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         validatePhoto(file);
         selectedPhoto = file;
+        updateProfileCompletion();
         previewObjectUrl = URL.createObjectURL(file);
         displayPhoto(previewObjectUrl);
       } catch (error) {
