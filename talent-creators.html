@@ -331,7 +331,8 @@ async function loadApprovedCreators() {
     return;
   }
 
-  displayCreators(data || []);
+  allCreators = data || [];
+filterCreators();
 }
 
 loadApprovedCreators();
