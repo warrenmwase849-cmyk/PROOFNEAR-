@@ -289,7 +289,48 @@ function showMessage(message, error = false) {
   $("message").style.color =
     error ? "#991b1b" : "#166534";
 }
+const fileTypesByCategory = {
+  Image: "image/jpeg,image/png,image/webp",
+  Music: "audio/mpeg,audio/mp4,audio/wav,audio/ogg",
+  Audio: "audio/mpeg,audio/mp4,audio/wav,audio/ogg",
+  Video: "video/mp4,video/webm,video/quicktime",
+  Other: "image/jpeg,image/png,image/webp,audio/mpeg,audio/mp4,audio/wav,audio/ogg,video/mp4,video/webm,video/quicktime"
+};
 
+function updateFilePicker() {
+  const category = $("itemType").value;
+  const fileInput = $("mediaFile");
+  const selectedFile = fileInput.files[0];
+
+  fileInput.accept = fileTypesByCategory[category] ||
+    fileTypesByCategory.Other;
+
+  if (!selectedFile || !category) return;
+
+  const fileType = selectedFile.type;
+
+  const compatible =
+    (category === "Image" && fileType.startsWith("image/")) ||
+    ((category === "Music" || category === "Audio") &&
+      fileType.startsWith("audio/")) ||
+    (category === "Video" && fileType.startsWith("video/")) ||
+    (category === "Other" &&
+      Object.values(fileTypesByCategory)
+        .join(",")
+        .split(",")
+        .includes(fileType));
+
+  if (!compatible) {
+    fileInput.value = "";
+    showMessage(
+      `The selected file does not match ${category}. Please choose the correct file.`,
+      true
+    );
+  }
+}
+
+$("itemType").addEventListener("change", updateFilePicker);
+$("mediaFile").addEventListener("change", updateFilePicker);
 function validUrl(value) {
   try {
     const url = new URL(value);
