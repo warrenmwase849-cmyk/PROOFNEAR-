@@ -526,8 +526,31 @@ function challengeTiming(challenge) {
     const message = document.getElementById(
       "submission-message-" + challengeId
     );
+    
     const submitButton = form.querySelector('button[type="submit"]');
+
+    const challenge = loadedChallenges.find(function(item) {
+      return item.id === challengeId;
+    });
+
+    if (!challenge) {
+      message.className = "message error-message";
+      message.textContent =
+        "Challenge details could not be verified. Please refresh.";
+      return;
+    }
+
+    if (!challengeTiming(challenge).submissionsOpen) {
+      message.className = "message error-message";
+      message.textContent =
+        challengeTiming(challenge).phase === "UPCOMING"
+          ? "Submissions have not opened yet."
+          : "The submission deadline has passed.";
+      return;
+    }
+
     const formData = new FormData(form);
+
 
     const title = String(formData.get("title") || "").trim();
     const description = String(formData.get("description") || "").trim();
