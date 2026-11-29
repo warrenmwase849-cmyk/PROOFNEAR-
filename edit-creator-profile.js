@@ -322,14 +322,16 @@ async function saveCreatorProfile(event) {
     }
 
     existingProfile = {
-      ...existingProfile,
-      ...profileUpdates
-    };
+  ...existingProfile,
+  ...profileUpdates
+};
 
-    displayPhoto(photoUrl);
+displayPhoto(photoUrl);
 
-    selectedPhoto = null;
-    $("profilePhoto").value = "";
+selectedPhoto = null;
+$("profilePhoto").value = "";
+
+updateProfileCompletion();
 
     showMessage(
       "Your creator profile has been updated successfully!",
