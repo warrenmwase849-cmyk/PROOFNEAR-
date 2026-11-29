@@ -179,6 +179,39 @@
     });
   }
 
+function challengeTiming(challenge) {
+  const now = Date.now();
+
+  const startsAt = challenge.starts_at
+    ? new Date(challenge.starts_at).getTime()
+    : null;
+
+  const endsAt = challenge.ends_at
+    ? new Date(challenge.ends_at).getTime()
+    : null;
+
+  const registrationOpen =
+    endsAt === null || now <= endsAt;
+
+  const submissionsOpen =
+    (startsAt === null || now >= startsAt) &&
+    (endsAt === null || now <= endsAt);
+
+  let phase = "OPEN";
+
+  if (endsAt !== null && now > endsAt) {
+    phase = "CLOSED";
+  } else if (startsAt !== null && now < startsAt) {
+    phase = "UPCOMING";
+  }
+
+  return {
+    registrationOpen,
+    submissionsOpen,
+    phase
+  };
+}
+  
   function actionArea(challenge) {
     const registration = existingRegistrations[challenge.id];
     const submission = existingSubmissions[challenge.id];
