@@ -218,7 +218,7 @@ function filterCreators() {
     ].join(" ").toLowerCase();
 
     return searchableText.includes(search) &&
-      (!category || creator.talent_category.toLowerCase() === category) &&
+      (!category || (creator.talent_category || "").toLowerCase() === category) &&
       (!district || (creator.district || "").toLowerCase().includes(district));
   });
 
