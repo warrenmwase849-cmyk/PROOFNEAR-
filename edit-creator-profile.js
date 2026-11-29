@@ -156,7 +156,7 @@ async function loadCreatorProfile() {
   $("portfolioUrl").value = profile.portfolio_url || "";
 
   displayPhoto(profile.profile_photo_url);
-
+updateProfileCompletion();
   showMessage(
     "Your profile is ready. Make your changes and save.",
     "success"
