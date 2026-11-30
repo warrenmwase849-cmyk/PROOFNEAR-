@@ -780,18 +780,43 @@ let user=null,profile=null,stream=null,recorder=null,chunks=[],file=null,mode="p
 let recordingCanvas=null,recordingStream=null,renderFrame=null;  
 function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}  
 
-function stopCamera(){
-  if(stream) stream.getTracks().forEach(t=>t.stop());
+async function openCamera(){
+  if(!navigator.mediaDevices?.getUserMedia){
+    status("Camera is unavailable in this browser. Choose a file instead.",true);
+    return;
+  }
 
-  stream=null;
+  try{
+    stopCamera();
 
-  $("camera").srcObject=null;
-  $("cameraBackdrop").srcObject=null;
-  $("cameraBackdrop").classList.add("hidden");
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:true,
+      video:{
+        facingMode:facing,
+        width:{ideal:1080},
+        height:{ideal:1920}
+      }
+    });
 
-  $("openCamera").disabled=false;
-  $("record").disabled=true;
-  $("switch").disabled=true;
+    clearPreview();
+    $("placeholder").classList.add("hidden");
+
+    $("cameraBackdrop").srcObject=stream;
+    $("cameraBackdrop").classList.remove("hidden");
+    $("cameraBackdrop").play().catch(()=>{});
+
+    $("camera").classList.remove("hidden");
+    $("camera").srcObject=stream;
+
+    $("openCamera").disabled=true;
+    $("record").disabled=false;
+    $("switch").disabled=false;
+
+    status("Camera ready. Tap Record when you are ready.");
+
+  }catch(e){
+    status("Could not open camera: "+e.message,true);
+  }
 }
   
 function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>n.remove());$("camera").classList.add("hidden");$("review").classList.add("hidden");$("placeholder").classList.remove("hidden")}  
