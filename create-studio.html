@@ -368,7 +368,38 @@ h1{font-size:30px;line-height:1.1;margin:7px 0}.heading p,.hint,.note{color:var(
 <video id="camera" autoplay muted playsinline class="hidden"></video>  
 <video id="review" controls playsinline class="hidden"></video>  
 </div>  
-<div class="camera-actions">  
+
+<div class="live-filter-strip" id="liveFilterStrip">
+  <div class="live-filter-heading">✨ LIVE EFFECTS <span>Swipe to explore</span></div>
+  <div class="live-filter-list">
+    <button class="live-filter active" data-filter="natural" type="button">
+      <span class="filter-circle natural-circle">◎</span>
+      <small>Natural</small>
+    </button>
+    <button class="live-filter" data-filter="golden" type="button">
+      <span class="filter-circle golden-circle">✦</span>
+      <small>Golden</small>
+    </button>
+    <button class="live-filter" data-filter="cinematic" type="button">
+      <span class="filter-circle cinematic-circle">◈</span>
+      <small>Cinema</small>
+    </button>
+    <button class="live-filter" data-filter="vintage" type="button">
+      <span class="filter-circle vintage-circle">✿</span>
+      <small>Vintage</small>
+    </button>
+    <button class="live-filter" data-filter="cool" type="button">
+      <span class="filter-circle cool-circle">❄</span>
+      <small>Cool</small>
+    </button>
+    <button class="live-filter" data-filter="mono" type="button">
+      <span class="filter-circle mono-circle">◐</span>
+      <small>B&W</small>
+    </button>
+  </div>
+</div>
+  
+  <div class="camera-actions">  
 <button class="btn primary" id="openCamera" type="button">◎ Open camera</button>  
 <button class="btn secondary" id="record" type="button" disabled>● Record</button>  
 <button class="btn danger hidden" id="stop" type="button">■ Stop recording</button>  
