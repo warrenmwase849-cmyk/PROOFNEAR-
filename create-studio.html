@@ -230,7 +230,128 @@ function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>
 function previewFile(f){file=f;stopCamera();clearPreview();$("placeholder").classList.add("hidden");const url=URL.createObjectURL(f);let el;if(f.type.startsWith("image/")){el=document.createElement("img");el.alt="Selected media preview"}else if(f.type.startsWith("video/")){el=document.createElement("video");el.controls=true;el.playsInline=true}else if(f.type.startsWith("audio/")){el=document.createElement("audio");el.controls=true}else{file=null;status("Choose a photo, audio or video file.",true);return}el.className="picked-preview";el.src=url;el.style.cssText="width:100%;height:100%;object-fit:contain";$("preview").appendChild(el);status("Media ready. Add a title and publish.")}  
 async function openCamera(){if(!navigator.mediaDevices?.getUserMedia){status("Camera is unavailable in this browser. Choose a file instead.",true);return}try{stopCamera();stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:facing,width:{ideal:1080},height:{ideal:1920}}});clearPreview();$("placeholder").classList.add("hidden");$("camera").classList.remove("hidden");$("camera").srcObject=stream;$("openCamera").disabled=true;$("record").disabled=false;$("switch").disabled=false;status("Camera ready. Tap Record when you are ready.")}catch(e){status("Could not open camera: "+e.message,true)}}  
 async function switchCamera(){facing=facing==="user"?"environment":"user";await openCamera()}  
-function startRecording(){if(!stream||!window.MediaRecorder){status("Recording is not supported here. Please upload a video instead.",true);return}try{const types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];const mime=types.find(t=>MediaRecorder.isTypeSupported(t));recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onstop=()=>{file=new File(chunks,"proofnear-recording.webm",{type:recorder.mimeType||"video/webm"});$("camera").classList.add("hidden");$("review").src=URL.createObjectURL(file);$("review").classList.remove("hidden");$("stop").classList.add("hidden");$("record").classList.remove("hidden");stopCamera();status("Recording ready. Review it and publish when happy.")};recorder.start(1000);$("record").classList.add("hidden");$("stop").classList.remove("hidden");status("Recording in progress...")}catch(e){status("Recording could not start: "+e.message,true)}}  
+  
+function startRecording(){
+  if(!stream || !window.MediaRecorder){
+    status("Recording is not supported here. Please upload a video instead.",true);
+    return;
+  }
+
+  const video=$("camera");
+
+  if(!video.videoWidth || !video.videoHeight){
+    status("Camera is still preparing. Please wait a moment and try again.",true);
+    return;
+  }
+
+  if(!HTMLCanvasElement.prototype.captureStream){
+    status("Filtered recording is not supported by this browser. Please try another browser.",true);
+    return;
+  }
+
+  try{
+    recordingCanvas=document.createElement("canvas");
+
+    const maxWidth=1080;
+    const scale=Math.min(1,maxWidth/video.videoWidth);
+
+    recordingCanvas.width=Math.round(video.videoWidth*scale);
+    recordingCanvas.height=Math.round(video.videoHeight*scale);
+
+    const ctx=recordingCanvas.getContext("2d");
+
+    if(!ctx) throw new Error("Could not prepare the video editor.");
+
+    function drawFilteredFrame(){
+      if(!recordingCanvas || !stream) return;
+
+      ctx.clearRect(0,0,recordingCanvas.width,recordingCanvas.height);
+      ctx.filter=filterCSS(filterSettings);
+      ctx.drawImage(video,0,0,recordingCanvas.width,recordingCanvas.height);
+
+      renderFrame=requestAnimationFrame(drawFilteredFrame);
+    }
+
+    drawFilteredFrame();
+
+    recordingStream=recordingCanvas.captureStream(30);
+
+    stream.getAudioTracks().forEach(track=>{
+      recordingStream.addTrack(track);
+    });
+
+    const types=[
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ];
+
+    const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+
+    recorder=new MediaRecorder(
+      recordingStream,
+      mime?{mimeType:mime}:undefined
+    );
+
+    chunks=[];
+
+    recorder.ondataavailable=e=>{
+      if(e.data && e.data.size) chunks.push(e.data);
+    };
+
+    recorder.onerror=e=>{
+      status("Recording error: "+(e.error?.message || "Please try again."),true);
+    };
+
+    recorder.onstop=()=>{
+      if(renderFrame) cancelAnimationFrame(renderFrame);
+      renderFrame=null;
+
+      file=new File(
+        chunks,
+        "proofnear-filtered-recording.webm",
+        {type:recorder.mimeType || "video/webm"}
+      );
+
+      $("camera").classList.add("hidden");
+      $("review").src=URL.createObjectURL(file);
+      $("review").classList.remove("hidden");
+
+      $("stop").classList.add("hidden");
+      $("record").classList.remove("hidden");
+
+      if(recordingStream){
+        recordingStream.getTracks().forEach(track=>track.stop());
+        recordingStream=null;
+      }
+
+      recordingCanvas=null;
+      stopCamera();
+      applyLiveFilter();
+
+      status("Your filtered recording is ready! Review it before publishing.");
+    };
+
+    recorder.start(1000);
+
+    $("record").classList.add("hidden");
+    $("stop").classList.remove("hidden");
+
+    status("Recording with your selected filter...");
+  }catch(e){
+    if(renderFrame) cancelAnimationFrame(renderFrame);
+    renderFrame=null;
+
+    if(recordingStream){
+      recordingStream.getTracks().forEach(track=>track.stop());
+      recordingStream=null;
+    }
+
+    recordingCanvas=null;
+    status("Could not start filtered recording: "+e.message,true);
+  }
+}
+
 function setMode(m){mode=m;$("postTab").classList.toggle("active",m==="post");$("challengeTab").classList.toggle("active",m==="challenge");$("challengeField").classList.toggle("hidden",m!=="challenge");$("publish").textContent=m==="post"?"Publish to Talent Arena":"Submit challenge entry"}  
 async function loadChallenges(){const r=await client.from("talent_challenge_registrations").select("challenge_id").eq("user_id",user.id).eq("registration_status","registered");if(r.error)throw r.error;if(!r.data?.length){$("challenge").innerHTML='<option value="">No registered challenges yet</option>';return}const ids=r.data.map(x=>x.challenge_id);const c=await client.from("talent_challenges").select("id,title,starts_at,ends_at,status").in("id",ids).eq("status","published");if(c.error)throw c.error;const now=Date.now();openChallenges=(c.data||[]).filter(x=>(!x.starts_at||new Date(x.starts_at).getTime()<=now)&&(!x.ends_at||new Date(x.ends_at).getTime()>=now));$("challenge").innerHTML='<option value="">Choose a challenge</option>';openChallenges.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.title;$("challenge").appendChild(o)});if(!openChallenges.length)$("challenge").innerHTML='<option value="">No registered challenge is accepting entries now</option>'}  
 async function init(){const a=await client.auth.getUser();if(a.error||!a.data.user){status("Please sign in to your approved creator account.",true);$("publish").disabled=true;return}user=a.data.user;const p=await client.from("creator_profiles").select("user_id,stage_name,approval_status").eq("user_id",user.id).maybeSingle();if(p.error)throw p.error;profile=p.data;if(!profile||profile.approval_status!=="approved"){status("An approved creator profile is required. Please use your approved creator account.",true);$("publish").disabled=true;return}status("Welcome, "+(profile.stage_name||"Creator")+". Your studio is ready.");await loadChallenges()}  
