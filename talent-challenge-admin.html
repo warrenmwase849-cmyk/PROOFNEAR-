@@ -1,1 +1,392 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102c25">
+<title>Challenge Administration | PROOFNEAR</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f5;color:#20352b;font-family:Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1050px;margin:auto;padding:18px}
+header,.panel,.challenge{background:#fff;border:1px solid #e1e9e3;border-radius:14px;padding:20px;margin-bottom:18px}
+header{background:#102c25;color:white}
+header h1{margin:0 0 6px}
+header p{color:#d4e4da}
+header a{color:#e5b94f}
+h2{color:#102c25;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-weight:bold;font-size:13px;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:8px;font:inherit;background:white}
+textarea{min-height:95px;resize:vertical}
+button{border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer;background:#176b50;color:white}
+button.secondary{background:#e8efea;color:#20352b}
+button.gold{background:#e5b94f;color:#102c25}
+button:disabled{opacity:.55}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.status{display:inline-block;border-radius:20px;padding:4px 10px;background:#e7f2eb;color:#176b50;font-size:12px;font-weight:bold;text-transform:uppercase}
+.challenge h3{color:#176b50}
+.message{padding:10px 0;font-weight:bold;overflow-wrap:anywhere}
+.error{color:#b42318}
+.success{color:#176b50}
+.hidden{display:none}
+.muted{color:#718078}
+.small{font-size:12px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>PROOFNEAR Talent Arena</h1>
+<h2 style="color:#e5b94f;margin:0">Challenge Administration</h2>
+<p>Create, edit, schedule and publish creative challenges.</p>
+<p id="identity">Checking administrator access...</p>
+<p>
+<a href="talent-challenges.html">Public challenges</a> |
+<a href="talent-admin.html">Creator approvals</a> |
+<a href="talent-results-admin.html">Challenge results</a>
+</p>
+</header>
+
+<div id="pageMessage" class="message" role="status"></div>
+
+<section id="adminArea" class="hidden">
+
+<div class="panel">
+<div class="topline">
+<h2 id="formHeading">Create a challenge</h2>
+<button type="button" class="secondary" id="resetButton">Clear form</button>
+</div>
+
+<form id="challengeForm">
+<input type="hidden" id="challengeId">
+
+<label for="title">Challenge title *</label>
+<input id="title" maxlength="180" required placeholder="Enter challenge title">
+
+<div class="grid">
+<div>
+<label for="category">Category *</label>
+<select id="category" required>
+<option value="">Choose category</option>
+<option>Singing</option>
+<option>Music</option>
+<option>Dance</option>
+<option>Acting & Comedy</option>
+<option>Visual Arts</option>
+<option>Open Talent</option>
+</select>
+</div>
+<div>
+<label for="status">Status *</label>
+<select id="status" required>
+<option value="draft">Draft</option>
+<option value="pending">Pending review</option>
+<option value="published">Published</option>
+<option value="completed">Completed</option>
+<option value="cancelled">Cancelled</option>
+<option value="rejected">Rejected</option>
+</select>
+</div>
+</div>
+
+<label for="description">Description</label>
+<textarea id="description" maxlength="5000"></textarea>
+
+<label for="rules">Rules and requirements</label>
+<textarea id="rules" maxlength="5000"></textarea>
+
+<div class="grid">
+<div>
+<label for="startsAt">Start date and time *</label>
+<input id="startsAt" type="datetime-local" required>
+</div>
+<div>
+<label for="endsAt">End date and time (optional)</label>
+<input id="endsAt" type="datetime-local">
+</div>
+</div>
+
+<p class="muted small">Dates use your device's local time and are stored as timezone-aware timestamps.</p>
+
+<div class="actions">
+<button type="submit" id="saveButton">Save challenge</button>
+<button type="button" class="gold" id="publishButton">Save and publish</button>
+</div>
+</form>
+
+<div id="formMessage" class="message" role="status"></div>
+</div>
+
+<section class="panel">
+<div class="topline">
+<h2>Existing challenges</h2>
+<button type="button" class="secondary" id="refreshButton">Refresh list</button>
+</div>
+<div id="challengeList">Loading challenges...</div>
+</section>
+
+</section>
+</div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://hzxaamykvnvfillpkfom.supabase.co";
+const SUPABASE_KEY = "sb_publishable_G2EnYQpTGlkQkGVWn6yqlQ_2gaKnvbH";
+const ADMIN_EMAIL = "maxdon849@gmail.com";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let signedInUser = null;
+let challenges = [];
+
+function showMessage(target, message, isError=false) {
+  $(target).textContent = message;
+  $(target).className = "message " + (isError ? "error" : "success");
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function toLocalInput(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,16);
+}
+
+function localInputToIso(value) {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    throw new Error("Please enter a valid date and time.");
+  }
+  return d.toISOString();
+}
+
+function showDate(value) {
+  if (!value) return "No end date";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? "Invalid date"
+    : d.toLocaleString("en-UG");
+}
+
+async function checkAdmin() {
+  const {data,error} = await db.auth.getUser();
+
+  if (error || !data.user) {
+    showMessage("pageMessage",
+      "Please sign in to your PROOFNEAR administrator account.", true);
+    return false;
+  }
+
+  signedInUser = data.user;
+
+  if ((signedInUser.email || "").toLowerCase() !== ADMIN_EMAIL) {
+    showMessage("pageMessage",
+      "Access denied. Administrator account required.", true);
+    return false;
+  }
+
+  $("identity").textContent =
+    "Signed in as administrator: " + signedInUser.email;
+
+  $("adminArea").classList.remove("hidden");
+  return true;
+}
+
+function resetForm() {
+  $("challengeForm").reset();
+  $("challengeId").value = "";
+  $("formHeading").textContent = "Create a challenge";
+  $("saveButton").textContent = "Save challenge";
+  $("publishButton").textContent = "Save and publish";
+  $("status").value = "draft";
+
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  $("startsAt").value = now.toISOString().slice(0,16);
+
+  $("formMessage").textContent = "";
+}
+
+function readForm(statusOverride) {
+  const title = $("title").value.trim();
+  const category = $("category").value.trim();
+  const startRaw = $("startsAt").value;
+  const endRaw = $("endsAt").value;
+
+  if (!title) throw new Error("Enter a challenge title.");
+  if (!category) throw new Error("Choose a category.");
+  if (!startRaw) throw new Error("Choose a start date and time.");
+
+  const starts_at = localInputToIso(startRaw);
+  const ends_at = localInputToIso(endRaw);
+
+  if (ends_at && new Date(ends_at) < new Date(starts_at)) {
+    throw new Error(
+      "The end date and time cannot be earlier than the start date and time."
+    );
+  }
+
+  return {
+    title,
+    category,
+    description: $("description").value.trim() || null,
+    rules: $("rules").value.trim() || null,
+    starts_at,
+    ends_at,
+    status: statusOverride || $("status").value
+  };
+}
+
+async function saveChallenge(statusOverride=null) {
+  const save = $("saveButton");
+  const publish = $("publishButton");
+
+  save.disabled = true;
+  publish.disabled = true;
+
+  try {
+    if (!signedInUser) {
+      throw new Error("Administrator session unavailable. Sign in again.");
+    }
+
+    const payload = readForm(statusOverride);
+    const id = $("challengeId").value;
+
+    let result;
+
+    if (id) {
+      result = await db.from("talent_challenges")
+        .update(payload)
+        .eq("id",id)
+        .select("id")
+        .single();
+    } else {
+      payload.creator_id = signedInUser.id;
+
+      result = await db.from("talent_challenges")
+        .insert(payload)
+        .select("id")
+        .single();
+    }
+
+    if (result.error) throw result.error;
+
+    showMessage("formMessage",
+      id ? "Challenge updated successfully." : "Challenge created successfully.");
+
+    resetForm();
+    await loadChallenges();
+
+  } catch (error) {
+    showMessage("formMessage",
+      error.message || "Could not save challenge.", true);
+  } finally {
+    save.disabled = false;
+    publish.disabled = false;
+  }
+}
+
+function editChallenge(id) {
+  const item = challenges.find(c => c.id === id);
+  if (!item) return;
+
+  $("challengeId").value = item.id;
+  $("title").value = item.title || "";
+  $("category").value = item.category || "";
+  $("description").value = item.description || "";
+  $("rules").value = item.rules || "";
+  $("startsAt").value = toLocalInput(item.starts_at);
+  $("endsAt").value = toLocalInput(item.ends_at);
+  $("status").value = item.status || "draft";
+
+  $("formHeading").textContent = "Edit challenge";
+  $("saveButton").textContent = "Update challenge";
+  $("publishButton").textContent = "Update and publish";
+  $("formMessage").textContent = "";
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderChallenges() {
+  const list = $("challengeList");
+
+  if (!challenges.length) {
+    list.innerHTML =
+      '<p class="muted">No challenges found. Create the first one above.</p>';
+    return;
+  }
+
+  list.innerHTML = challenges.map(item =>
+    '<article class="challenge">' +
+    '<div class="topline"><h3>' + esc(item.title) + '</h3>' +
+    '<span class="status">' + esc(item.status) + '</span></div>' +
+    '<p><strong>Category:</strong> ' + esc(item.category) + '</p>' +
+    '<p>' + esc(item.description || "No description provided.") + '</p>' +
+    '<p class="small muted">Starts: ' + esc(showDate(item.starts_at)) +
+    ' | Ends: ' + esc(showDate(item.ends_at)) + '</p>' +
+    '<div class="actions"><button type="button" data-edit="' +
+    esc(item.id) + '">Edit</button></div></article>'
+  ).join("");
+
+  list.querySelectorAll("[data-edit]").forEach(button => {
+    button.addEventListener("click", () => editChallenge(button.dataset.edit));
+  });
+}
+
+async function loadChallenges() {
+  $("challengeList").textContent = "Loading challenges...";
+
+  const {data,error} = await db.from("talent_challenges")
+    .select("id,creator_id,title,description,category,rules,starts_at,ends_at,status,created_at")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("challengeList").textContent =
+      "Could not load challenges: " + error.message;
+    return;
+  }
+
+  challenges = data || [];
+  renderChallenges();
+}
+
+$("challengeForm").addEventListener("submit", event => {
+  event.preventDefault();
+  saveChallenge(null);
+});
+
+$("publishButton").addEventListener("click", () => {
+  if ($("challengeForm").reportValidity()) {
+    saveChallenge("published");
+  }
+});
+
+$("resetButton").addEventListener("click", resetForm);
+$("refreshButton").addEventListener("click", loadChallenges);
+
+(async function init() {
+  if (await checkAdmin()) {
+    resetForm();
+    await loadChallenges();
+  }
+})();
+</script>
+</body>
+</html>
