@@ -852,7 +852,6 @@ function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>
   $("preview").appendChild(el);
   status("Media ready. Add a title and publish.");
 }
-async function openCamera(){if(!navigator.mediaDevices?.getUserMedia){status("Camera is unavailable in this browser. Choose a file instead.",true);return}try{stopCamera();stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:facing,width:{ideal:1080},height:{ideal:1920}}});clearPreview();$("placeholder").classList.add("hidden");$("camera").classList.remove("hidden");$("camera").srcObject=stream;$("openCamera").disabled=true;$("record").disabled=false;$("switch").disabled=false;status("Camera ready. Tap Record when you are ready.")}catch(e){status("Could not open camera: "+e.message,true)}}  
 async function switchCamera(){facing=facing==="user"?"environment":"user";await openCamera()}  
   
 function startRecording(){
