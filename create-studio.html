@@ -222,7 +222,8 @@ h1{font-size:30px;line-height:1.1;margin:7px 0}.heading p,.hint,.note{color:var(
 <script>  
 const client=supabase.createClient("https://hzxaamykvnvfillpkfom.supabase.co","sb_publishable_G2EnYQpTGlkQkGVWn6yqlQ_2gaKnvbH");  
 const $=id=>document.getElementById(id);  
-let user=null,profile=null,stream=null,recorder=null,chunks=[],file=null,mode="post",facing="user",openChallenges=[];  
+let user=null,profile=null,stream=null,recorder=null,chunks=[],file=null,mode="post",facing="user",openChallenges=[];
+let recordingCanvas=null,recordingStream=null,renderFrame=null;  
 function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}  
 function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("camera").srcObject=null;$("openCamera").disabled=false;$("record").disabled=true;$("switch").disabled=true}  
 function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>n.remove());$("camera").classList.add("hidden");$("review").classList.add("hidden");$("placeholder").classList.remove("hidden")}  
