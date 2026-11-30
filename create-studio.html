@@ -823,12 +823,13 @@ async function openCamera(){
     stream=await navigator.mediaDevices.getUserMedia({
       audio:true,
       
+
 video:{
-  facingMode:facing,
-  aspectRatio:{ideal:9/16},
-  width:{ideal:720},
-  height:{ideal:1280}
+  facingMode:{ideal:facing},
+  width:{ideal:1920},
+  height:{ideal:1080}
 }
+
 
     });
 
