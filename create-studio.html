@@ -775,6 +775,17 @@ function applyLiveFilter() {
   $("softnessValue").textContent = filterSettings.softness + "%";
 }
 
+document.querySelectorAll(".live-filter").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".live-filter").forEach(item=>{
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    setFilter(filterPresets[button.dataset.filter]);
+  });
+});
+  
 function setFilter(settings) {
   filterSettings = {...settings};
 
