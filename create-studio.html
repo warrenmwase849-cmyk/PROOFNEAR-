@@ -789,6 +789,7 @@ let recordingCanvas=null,recordingStream=null,renderFrame=null;
 function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}  
 
 async function openCamera(){
+  alert("CAMERA FUNCTION STARTED!");
   if(!navigator.mediaDevices?.getUserMedia){
     status("Camera is unavailable in this browser. Choose a file instead.",true);
     return;
