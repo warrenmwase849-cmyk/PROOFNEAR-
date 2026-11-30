@@ -134,6 +134,199 @@ h1{font-size:30px;line-height:1.1;margin:7px 0}.heading p,.hint,.note{color:var(
 }
 
   @media(min-width:650px){.preview{max-height:680px}h1{font-size:36px}}  
+
+/* PROOFNEAR FULL-SCREEN CREATOR CAMERA */
+@media(max-width:700px){
+
+  html,body{
+    width:100%;
+    height:100%;
+    margin:0;
+    overflow:hidden;
+    background:#020b09;
+  }
+
+  header{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    height:58px;
+    z-index:30;
+    background:linear-gradient(#000a,transparent);
+    border:0;
+  }
+
+  main{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    margin:0;
+    padding:0;
+  }
+
+  .heading{
+    display:none;
+  }
+
+  .tabs{
+    position:fixed;
+    top:65px;
+    left:12px;
+    right:12px;
+    z-index:20;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    margin:0;
+  }
+
+  .studio{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    padding:0;
+    margin:0;
+    border:0;
+    border-radius:0;
+    background:#020b09;
+    overflow:hidden;
+  }
+
+  .preview{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    max-height:none;
+    aspect-ratio:auto;
+    border-radius:0;
+    background:#020b09;
+  }
+
+  .preview video,
+  .preview img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#020b09;
+  }
+
+  .camera-actions{
+    position:fixed;
+    z-index:25;
+    right:12px;
+    top:50%;
+    transform:translateY(-35%);
+    width:62px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin:0;
+  }
+
+  .camera-actions .btn{
+    min-height:54px;
+    padding:8px 4px;
+    border-radius:30px;
+    font-size:11px;
+    background:#102e27eF;
+    color:white;
+    border:1px solid #ffffff55;
+  }
+
+  .camera-actions .primary{
+    background:var(--gold);
+    color:#17251d;
+  }
+
+  .filter-lab{
+    position:fixed;
+    z-index:24;
+    left:0;
+    right:0;
+    bottom:0;
+    max-height:34dvh;
+    overflow-y:auto;
+    margin:0;
+    padding:12px 14px calc(15px + env(safe-area-inset-bottom));
+    border-radius:20px 20px 0 0;
+    border:1px solid #ffffff30;
+    background:#071d19f2;
+    backdrop-filter:blur(16px);
+  }
+
+  .filter-heading{
+    margin-bottom:8px;
+  }
+
+  .filter-heading h2{
+    font-size:16px;
+  }
+
+  .filter-heading p{
+    display:none;
+  }
+
+  .filter-presets{
+    padding:5px 0;
+  }
+
+  .filter-controls{
+    grid-template-columns:1fr 1fr;
+    gap:8px 14px;
+  }
+
+  .filter-control label{
+    font-size:10px;
+  }
+
+  .filter-save{
+    grid-template-columns:1fr auto;
+    gap:7px;
+    margin-top:10px;
+  }
+
+  .filter-save input{
+    padding:9px;
+    font-size:12px;
+  }
+
+  .filter-save button{
+    padding:9px;
+    font-size:11px;
+  }
+
+  .my-filters{
+    margin-top:9px;
+  }
+
+  .reset-filter{
+    margin-top:8px;
+    padding:9px;
+  }
+
+  .filepick{
+    position:fixed;
+    z-index:26;
+    left:12px;
+    bottom:36dvh;
+    width:calc(100% - 96px);
+    margin:0;
+    padding:10px;
+    background:#102e27dd;
+  }
+
+  .note,
+  .field,
+  #challengeField,
+  #publish,
+  #status{
+    display:none!important;
+  }
+}
+  
 </style>  
 </head>  
 <body>  
