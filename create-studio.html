@@ -774,7 +774,12 @@ body.editor-mode .note{display:block}
 </section>  
 </main>  
 <script>  
-const client=supabase.createClient("https://hzxaamykvnvfillpkfom.supabase.co","sb_publishable_G2EnYQpTGlkQkGVWn6yqlQ_2gaKnvbH");  
+  const client = window.supabase
+  ? window.supabase.createClient(
+      "https://hzxaamykvnvfillpkfom.supabase.co",
+      "sb_publishable_G2EnYQpTGlkQkGVWn6yqlQ_2gaKnvbH"
+    )
+  : null;
 const $=id=>document.getElementById(id);  
 let user=null,profile=null,stream=null,recorder=null,chunks=[],file=null,mode="post",facing="user",openChallenges=[];
 let recordingCanvas=null,recordingStream=null,renderFrame=null;  
