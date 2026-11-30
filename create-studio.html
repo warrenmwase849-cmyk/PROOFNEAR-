@@ -355,6 +355,118 @@ h1{font-size:30px;line-height:1.1;margin:7px 0}.heading p,.hint,.note{color:var(
   .note{display:none}
 }
   
+/* PROOFNEAR LIVE EFFECT CAROUSEL */
+.live-filter-strip{
+  position:fixed;
+  z-index:46;
+  left:0;
+  right:0;
+  bottom:calc(30dvh + 72px);
+  padding:8px 12px;
+  background:linear-gradient(transparent,#020b0988);
+}
+
+.live-filter-heading{
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin-bottom:8px;
+}
+
+.live-filter-heading span{
+  float:right;
+  color:#b7c9c0;
+  font-weight:400;
+  letter-spacing:0;
+}
+
+.live-filter-list{
+  display:flex;
+  gap:17px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:4px 2px 8px;
+}
+
+.live-filter-list::-webkit-scrollbar{display:none}
+
+.live-filter{
+  flex:0 0 58px;
+  display:flex;
+  align-items:center;
+  flex-direction:column;
+  gap:5px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:white;
+}
+
+.filter-circle{
+  width:51px;
+  height:51px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:2px solid #ffffff88;
+  font-size:22px;
+  box-shadow:0 3px 12px #0008;
+}
+
+.live-filter.active .filter-circle{
+  border:3px solid var(--gold);
+  transform:scale(1.08);
+}
+
+.live-filter small{
+  font-size:10px;
+  white-space:nowrap;
+}
+
+.natural-circle{background:linear-gradient(135deg,#d7b58c,#526e59)}
+.golden-circle{background:linear-gradient(135deg,#ffe08b,#b76a21)}
+.cinematic-circle{background:linear-gradient(135deg,#263f50,#b08c54)}
+.vintage-circle{background:linear-gradient(135deg,#c18a63,#604331)}
+.cool-circle{background:linear-gradient(135deg,#a5d9e9,#425b91)}
+.mono-circle{background:linear-gradient(135deg,#eeeeee,#333333)}
+
+.filter-lab{display:none}
+
+body.editor-mode .live-filter-strip,
+body.editor-mode .camera-actions,
+body.editor-mode .tabs{display:none!important}
+
+body.editor-mode .filter-lab{
+  display:block;
+  position:relative;
+  max-height:none;
+  overflow:visible;
+  margin:12px;
+  padding:14px;
+}
+
+body.editor-mode .studio{
+  overflow-y:auto;
+}
+
+body.editor-mode .preview{
+  position:relative;
+  height:52dvh;
+  min-height:260px;
+}
+
+body.editor-mode .filepick,
+body.editor-mode .field,
+body.editor-mode #publish,
+body.editor-mode #status{
+  display:block!important;
+  position:relative;
+  width:auto;
+  margin:12px;
+}
+
+body.editor-mode .note{display:block}
+  
 </style>  
 </head>  
 <body>  
