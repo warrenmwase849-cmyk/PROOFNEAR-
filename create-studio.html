@@ -779,7 +779,21 @@ const $=id=>document.getElementById(id);
 let user=null,profile=null,stream=null,recorder=null,chunks=[],file=null,mode="post",facing="user",openChallenges=[];
 let recordingCanvas=null,recordingStream=null,renderFrame=null;  
 function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}  
-function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("camera").srcObject=null;$("openCamera").disabled=false;$("record").disabled=true;$("switch").disabled=true}  
+
+function stopCamera(){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+
+  stream=null;
+
+  $("camera").srcObject=null;
+  $("cameraBackdrop").srcObject=null;
+  $("cameraBackdrop").classList.add("hidden");
+
+  $("openCamera").disabled=false;
+  $("record").disabled=true;
+  $("switch").disabled=true;
+}
+  
 function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>n.remove());$("camera").classList.add("hidden");$("review").classList.add("hidden");$("placeholder").classList.remove("hidden")}  
   function previewFile(f){
   document.body.classList.add("editor-mode");
