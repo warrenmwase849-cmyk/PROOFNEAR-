@@ -35,7 +35,105 @@ h1{font-size:30px;line-height:1.1;margin:7px 0}.heading p,.hint,.note{color:var(
 .field textarea{min-height:85px;resize:vertical}.publish{width:100%;margin-top:8px;background:var(--green);color:white;padding:15px}  
 .status{margin:13px 0;padding:11px 13px;border-radius:10px;background:#173c33;color:#d9eee4;font-size:13px;overflow-wrap:anywhere}  
 .status.error{background:#542626;color:#ffe0e0}.note{text-align:center;margin:12px 4px;font-size:11px}  
-@media(min-width:650px){.preview{max-height:680px}h1{font-size:36px}}  
+
+.filter-lab{
+  margin-top:18px;
+  padding:16px;
+  border:1px solid #ffffff20;
+  border-radius:16px;
+  background:#0a241e;
+}
+.filter-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:15px;
+}
+.filter-heading h2{font-size:21px;margin:5px 0}
+.filter-heading p{font-size:12px;color:var(--muted);margin:0}
+.filter-live{
+  color:#8fe0bd;
+  font-size:9px;
+  font-weight:900;
+  border:1px solid #8fe0bd55;
+  border-radius:20px;
+  padding:6px 9px;
+}
+.filter-presets{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:4px 0 12px;
+}
+.filter-preset{
+  flex:0 0 auto;
+  padding:9px 13px;
+  border:1px solid #ffffff25;
+  border-radius:20px;
+  background:#173c33;
+  color:white;
+  font-size:12px;
+  font-weight:700;
+}
+.filter-preset.active{
+  background:var(--gold);
+  color:#17251d;
+  border-color:var(--gold);
+}
+.filter-controls{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:13px;
+  margin-top:8px;
+}
+.filter-control label{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:12px;
+  font-weight:700;
+}
+.filter-control output{color:var(--gold)}
+.filter-control input{width:100%;accent-color:var(--gold)}
+.filter-save{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:9px;
+  margin-top:18px;
+}
+.filter-save input{
+  min-width:0;
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #45675b;
+  background:#071f1a;
+  color:white;
+}
+.my-filters{margin-top:17px}
+.my-filters>strong{font-size:13px}
+.saved-filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:9px;
+}
+.saved-filter{
+  border:1px solid #e5b94f66;
+  border-radius:20px;
+  background:#173c33;
+  color:white;
+  padding:8px 12px;
+  font-size:12px;
+}
+.reset-filter{width:100%;margin-top:14px}
+@media(min-width:500px){
+  .filter-controls{grid-template-columns:1fr 1fr}
+  .filter-save{grid-template-columns:1fr auto}
+}
+
+  @media(min-width:650px){.preview{max-height:680px}h1{font-size:36px}}  
 </style>  
 </head>  
 <body>  
