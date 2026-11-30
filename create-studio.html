@@ -692,7 +692,7 @@ function startRecording(){
       recordingCanvas=null;
       stopCamera();
       applyLiveFilter();
-
+      document.body.classList.add("editor-mode");
       status("Your filtered recording is ready! Review it before publishing.");
     };
 
