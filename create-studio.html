@@ -703,8 +703,6 @@ body.editor-mode .note{display:block}
   
   <div class="camera-actions">  
 <button class="btn primary" id="openCamera" type="button"
-onclick="alert('PROOFNEAR CAMERA BUTTON IS RESPONDING!')">
-◎ Open camera
 </button>  
 <button class="btn secondary" id="record" type="button" disabled>● Record</button>  
 <button class="btn danger hidden" id="stop" type="button">■ Stop recording</button>  
@@ -806,20 +804,16 @@ function stopCamera(){
   $("switch").disabled=true;
 }
 async function openCamera(){
-  alert("1. CAMERA FUNCTION STARTED");
 
   if(!navigator.mediaDevices?.getUserMedia){
-    alert("2. THIS BROWSER DOES NOT SUPPORT CAMERA ACCESS");
+    status("Camera is unavailable. Choose a file instead.",true);
     return;
   }
 
-  alert("2. REQUESTING CAMERA PERMISSION");
-
   try{
-
     stopCamera();
 
-    stream = await navigator.mediaDevices.getUserMedia({
+    stream=await navigator.mediaDevices.getUserMedia({
       audio:true,
       video:{
         facingMode:facing,
@@ -827,8 +821,6 @@ async function openCamera(){
         height:{ideal:1920}
       }
     });
-
-    alert("3. CAMERA PERMISSION GRANTED");
 
     clearPreview();
     $("placeholder").classList.add("hidden");
@@ -844,15 +836,10 @@ async function openCamera(){
     $("record").disabled=false;
     $("switch").disabled=false;
 
-    alert("4. CAMERA IS READY");
-
-    status("Camera ready. Tap Record when you are ready.");
+    status("Camera ready. Tap Record when ready.");
 
   }catch(e){
-
-    alert("CAMERA ERROR: "+e.name+" - "+e.message);
-    status("Could not open camera: "+e.message,true);
-
+    status("Could not open camera: "+e.name+" - "+e.message,true);
   }
 }
   
