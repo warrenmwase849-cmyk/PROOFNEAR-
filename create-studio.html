@@ -20,7 +20,12 @@ h1{font-size:30px;line-height:1.1;margin:7px 0}.heading p,.hint,.note{color:var(
 .tab{background:var(--panel);color:#d8e8df}.tab.active{background:var(--green);color:white}  
 .studio{background:var(--panel);border:1px solid #ffffff20;border-radius:20px;padding:14px}  
 .preview{position:relative;background:#020b09;border-radius:15px;overflow:hidden;aspect-ratio:9/12;max-height:62vh;display:grid;place-items:center}  
-.preview video,.preview img{width:100%;height:100%;object-fit:contain}.preview video#camera{object-fit:cover}  
+.preview video,.preview img{width:100%;height:100%;object-fit:contain}.preview video#camera{
+  object-fit:contain;
+  width:100%;
+  height:100%;
+  background:#020b09;
+}  
 .placeholder{text-align:center;padding:25px;color:var(--muted)}.placeholder b{display:block;font-size:48px;color:var(--gold)}  
 .hidden{display:none!important}.camera-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}  
 .btn{border:0}.primary{background:var(--gold);color:#17251d}.secondary{background:var(--panel2);color:white}.danger{background:#9d3030;color:white}  
