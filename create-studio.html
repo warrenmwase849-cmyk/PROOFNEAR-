@@ -789,16 +789,20 @@ let recordingCanvas=null,recordingStream=null,renderFrame=null;
 function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}  
 
 async function openCamera(){
-  alert("CAMERA FUNCTION STARTED!");
+  alert("1. CAMERA FUNCTION STARTED");
+
   if(!navigator.mediaDevices?.getUserMedia){
-    status("Camera is unavailable in this browser. Choose a file instead.",true);
+    alert("2. THIS BROWSER DOES NOT SUPPORT CAMERA ACCESS");
     return;
   }
 
+  alert("2. REQUESTING CAMERA PERMISSION");
+
   try{
+
     stopCamera();
 
-    stream=await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       audio:true,
       video:{
         facingMode:facing,
@@ -806,6 +810,8 @@ async function openCamera(){
         height:{ideal:1920}
       }
     });
+
+    alert("3. CAMERA PERMISSION GRANTED");
 
     clearPreview();
     $("placeholder").classList.add("hidden");
@@ -821,10 +827,15 @@ async function openCamera(){
     $("record").disabled=false;
     $("switch").disabled=false;
 
+    alert("4. CAMERA IS READY");
+
     status("Camera ready. Tap Record when you are ready.");
 
   }catch(e){
+
+    alert("CAMERA ERROR: "+e.name+" - "+e.message);
     status("Could not open camera: "+e.message,true);
+
   }
 }
   
