@@ -514,26 +514,33 @@ body.editor-mode .note{display:block}
     aspect-ratio:auto;
     border-radius:0;
   }
-object-fit:contain !important;,
-  object-fit:contain !important;{
+
+  body:not(.editor-mode) .preview video,
+  body:not(.editor-mode) .preview img{
     width:100%;
     height:100%;
-    object-fit:cover !important;
+    object-fit:contain !important;
     object-position:center;
   }
 
-  object-fit:contain !important;{
-    object-fit:cover !important;
+  body:not(.editor-mode) #camera{
+    position:relative;
+    z-index:2;
+    object-fit:contain !important;
+    background:transparent;
   }
 
-  /* Keep publishing controls out of camera mode */
-  body:not(.editor-mode) .field,
-  body:not(.editor-mode) .publish,
-  body:not(.editor-mode) #status,
-  body:not(.editor-mode) .note,
-  body:not(.editor-mode) .filter-lab{
-    display:none !important;
+  body:not(.editor-mode) #cameraBackdrop{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    width:100%;
+    height:100%;
+    object-fit:cover !important;
+    filter:blur(22px) brightness(.55);
+    transform:scale(1.12);
   }
+
 
   /* Top mode selector */
   body:not(.editor-mode) .tabs{
