@@ -1,297 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#073f39">
-  <meta name="description" content="Watch creative videos, discover creators and take part in PROOFNEAR Talent Arena.">
-  <title>PROOFNEAR ARENA — For You</title>
-  <link rel="stylesheet" href="talent-arena.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082b25">
+<title>Create Studio | PROOFNEAR Arena</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#071d19;--panel:#102e27;--panel2:#173c33;--green:#087466;--gold:#e5b94f;--muted:#a9c0b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 Arial,sans-serif}
+button,input,select,textarea{font:inherit}a{color:inherit;text-decoration:none}
+header{height:62px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20;position:sticky;top:0;background:#071d19ed;z-index:5}
+.brand{font-weight:900}.brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:2px}
+main{width:min(100% - 24px,720px);margin:20px auto 90px}.heading{margin:22px 2px}
+.eyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:2px}
+h1{font-size:30px;line-height:1.1;margin:7px 0}.heading p,.hint,.note{color:var(--muted);font-size:13px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+.tab,.btn{border:1px solid #ffffff20;border-radius:12px;padding:13px 10px;font-weight:800;cursor:pointer}
+.tab{background:var(--panel);color:#d8e8df}.tab.active{background:var(--green);color:white}
+.studio{background:var(--panel);border:1px solid #ffffff20;border-radius:20px;padding:14px}
+.preview{position:relative;background:#020b09;border-radius:15px;overflow:hidden;aspect-ratio:9/12;max-height:62vh;display:grid;place-items:center}
+.preview video,.preview img{width:100%;height:100%;object-fit:contain}.preview video#camera{object-fit:cover}
+.placeholder{text-align:center;padding:25px;color:var(--muted)}.placeholder b{display:block;font-size:48px;color:var(--gold)}
+.hidden{display:none!important}.camera-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.btn{border:0}.primary{background:var(--gold);color:#17251d}.secondary{background:var(--panel2);color:white}.danger{background:#9d3030;color:white}
+.btn:disabled{opacity:.45}.filepick{display:block;text-align:center;margin-top:9px;background:var(--panel2);border:1px dashed #8ba99b;border-radius:12px;padding:14px;font-weight:700}
+.filepick input{display:none}.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;background:#071f1a;border:1px solid #45675b;color:white;border-radius:10px;padding:13px}
+.field textarea{min-height:85px;resize:vertical}.publish{width:100%;margin-top:8px;background:var(--green);color:white;padding:15px}
+.status{margin:13px 0;padding:11px 13px;border-radius:10px;background:#173c33;color:#d9eee4;font-size:13px;overflow-wrap:anywhere}
+.status.error{background:#542626;color:#ffe0e0}.note{text-align:center;margin:12px 4px;font-size:11px}
+@media(min-width:650px){.preview{max-height:680px}h1{font-size:36px}}
+</style>
 </head>
-<body class="arena-feed-page">
-
-<header class="feed-header">
-  <button class="menu-trigger" id="menuTrigger" type="button"
-    aria-label="Open menu" aria-controls="arenaDrawer" aria-expanded="false">
-    <span></span><span></span><span></span>
-  </button>
-
-  <a class="feed-brand" href="talent-arena.html" aria-label="PROOFNEAR Arena home">
-    <span class="feed-brand-mark">P</span>
-    <span>PROOFNEAR <small>ARENA</small></span>
-  </a>
-
-  <div class="feed-header-actions">
-    <a href="creator-notifications.html" aria-label="Notifications" title="Notifications">♧</a>
-    <a href="creator-inbox.html" aria-label="Inbox" title="Inbox">✉</a>
-  </div>
-</header>
-
-<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-<aside class="arena-drawer" id="arenaDrawer" aria-label="Talent Arena menu" aria-hidden="true">
-  <div class="drawer-heading">
-    <div>
-      <strong>PROOFNEAR ARENA</strong>
-      <small>Your talent. Your stage.</small>
-    </div>
-    <button type="button" id="drawerClose" class="drawer-close" aria-label="Close menu">×</button>
-  </div>
-
-  <nav class="drawer-links">
-    <a href="talent-arena.html" class="active">⌂ <span>For You</span></a>
-    <a href="talent-creators.html">◉ <span>Explore Creators</span></a>
-    <a href="creator-dashboard.html">▦ <span>Creator Dashboard</span></a>
-    <a href="creator-portfolio.html">＋ <span>My Portfolio & Uploads</span></a>
-    <a href="creator-inbox.html">✉ <span>Inbox</span></a>
-    <a href="creator-notifications.html">♧ <span>Notifications</span></a>
-    <a href="creator-booking-history.html">▤ <span>Booking History</span></a>
-    <a href="talent-challenges.html">🏆 <span>Challenges</span></a>
-    <a href="talent-public-voting.html">♡ <span>Public Voting</span></a>
-    <a href="talent-leaderboard.html">★ <span>Leaderboard</span></a>
-    <a href="talent-rules.html">ⓘ <span>Rules & Guidelines</span></a>
-    <a href="index.html">▣ <span>PROOFNEAR Market</span></a>
-  </nav>
-
-  <div class="drawer-footer">
-    <a href="talent-register.html">Become a Creator</a>
-    <small>One community. A world of talent.</small>
-  </div>
-</aside>
-
-<main class="feed-main">
-  <section class="feed-intro">
-    <div>
-      <p class="feed-kicker">THE WORLD IS YOUR STAGE</p>
-      <h1>For You</h1>
-      <p class="feed-subtitle">Discover fresh talent, original creativity and stories worth watching.</p>
-    </div>
-    <a href="talent-creators.html" class="discover-shortcut">Discover creators <span>→</span></a>
-  </section>
-
-  <div class="feed-status" id="feedStatus" role="status" aria-live="polite">
-    Finding videos from approved creators…
-  </div>
-
-  <section class="video-feed" id="videoFeed" aria-label="Creator video feed"></section>
-
-  <section class="feed-empty" id="feedEmpty" hidden>
-    <div class="empty-icon">▶</div>
-    <h2>The stage is waiting</h2>
-    <p>Creator videos will appear here as approved creators publish video work to their portfolios.</p>
-    <div class="empty-actions">
-      <a href="talent-creators.html" class="feed-primary">Explore creators</a>
-      <a href="talent-register.html" class="feed-secondary">Join the Arena</a>
-    </div>
-  </section>
+<body>
+<header><a class="brand" href="talent-arena.html">PROOFNEAR <small>ARENA · CREATE</small></a><a href="talent-arena.html">Cancel ×</a></header>
+<main>
+<section class="heading"><span class="eyebrow">YOUR TALENT. YOUR STAGE.</span><h1>Create something amazing.</h1><p>Record a fresh video or choose work from your phone.</p></section>
+<div class="tabs"><button class="tab active" id="postTab" type="button">＋ Create a post</button><button class="tab" id="challengeTab" type="button">🏆 Challenge entry</button></div>
+<section class="studio">
+<div class="preview" id="preview">
+<div class="placeholder" id="placeholder"><b>◎</b><strong>Your creative stage</strong><p>Open your camera or choose media from your phone.</p></div>
+<video id="camera" autoplay muted playsinline class="hidden"></video>
+<video id="review" controls playsinline class="hidden"></video>
+</div>
+<div class="camera-actions">
+<button class="btn primary" id="openCamera" type="button">◎ Open camera</button>
+<button class="btn secondary" id="record" type="button" disabled>● Record</button>
+<button class="btn danger hidden" id="stop" type="button">■ Stop recording</button>
+<button class="btn secondary" id="switch" type="button" disabled>↻ Switch camera</button>
+</div>
+<label class="filepick" for="media">▧ Choose photo, audio or video from phone<input id="media" type="file" accept="image/*,video/*,audio/*"></label>
+<p class="note">Camera and microphone permissions are requested only when you tap Open camera. Maximum upload: 50 MB.</p>
+<div class="field"><label for="title">TITLE *</label><input id="title" maxlength="100" placeholder="Give your work a title"></div>
+<div class="field"><label for="description">CAPTION</label><textarea id="description" maxlength="500" placeholder="Tell the Arena about your creation..."></textarea></div>
+<div class="field hidden" id="challengeField"><label for="challenge">SELECT A REGISTERED CHALLENGE *</label><select id="challenge"><option value="">Loading challenges...</option></select><p class="hint">Only your registered challenges that are accepting entries appear here.</p></div>
+<button class="btn publish" id="publish" type="button">Publish to Talent Arena</button>
+<div class="status" id="status" role="status" aria-live="polite">Checking your creator account...</div>
+</section>
 </main>
-
-<nav class="arena-bottom-nav" aria-label="Main navigation">
-  <a href="talent-arena.html" class="bottom-link active" aria-current="page">
-    <span class="bottom-icon">⌂</span><small>Home</small>
-  </a>
-  <a href="talent-creators.html" class="bottom-link">
-    <span class="bottom-icon">⌕</span><small>Discover</small>
-  </a>
-  <a href="creator-portfolio.html" class="bottom-create" aria-label="Create or upload">
-    <span>＋</span><small>Create</small>
-  </a>
-  <a href="talent-challenges.html" class="bottom-link">
-    <span class="bottom-icon">♜</span><small>Challenges</small>
-  </a>
-  <a href="creator-dashboard.html" class="bottom-link">
-    <span class="bottom-icon">◉</span><small>Profile</small>
-  </a>
-</nav>
-
 <script>
-const arenaClient = window.supabase.createClient(
-  "https://hzxaamykvnvfillpkfom.supabase.co",
-  "sb_publishable_G2EnYQpTGlkQkGVWn6yqlQ_2gaKnvbH"
-);
-
-const menuTrigger = document.getElementById("menuTrigger");
-const arenaDrawer = document.getElementById("arenaDrawer");
-const drawerBackdrop = document.getElementById("drawerBackdrop");
-const drawerClose = document.getElementById("drawerClose");
-
-function setDrawer(open) {
-  arenaDrawer.classList.toggle("is-open", open);
-  arenaDrawer.setAttribute("aria-hidden", String(!open));
-  menuTrigger.setAttribute("aria-expanded", String(open));
-  menuTrigger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  drawerBackdrop.hidden = !open;
-  document.body.classList.toggle("drawer-open", open);
-}
-
-menuTrigger.addEventListener("click", () => {
-  setDrawer(!arenaDrawer.classList.contains("is-open"));
-});
-drawerClose.addEventListener("click", () => setDrawer(false));
-drawerBackdrop.addEventListener("click", () => setDrawer(false));
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") setDrawer(false);
-});
-arenaDrawer.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => setDrawer(false));
-});
-
-function safeMediaUrl(value) {
-  try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-function createFeedCard(item, creator) {
-  const card = document.createElement("article");
-  card.className = "video-card";
-
-  const creatorBar = document.createElement("div");
-  creatorBar.className = "video-creator";
-
-  const avatar = document.createElement("div");
-  avatar.className = "video-avatar";
-  if (creator.profile_photo_url) {
-    const photoUrl = safeMediaUrl(creator.profile_photo_url);
-    if (photoUrl) {
-      const photo = document.createElement("img");
-      photo.src = photoUrl;
-      photo.alt = "";
-      photo.loading = "lazy";
-      avatar.appendChild(photo);
-    }
-  }
-  if (!avatar.childElementCount) {
-    avatar.textContent = (creator.stage_name || "P").trim().charAt(0).toUpperCase();
-  }
-
-  const creatorDetails = document.createElement("div");
-  creatorDetails.className = "video-creator-details";
-  const creatorName = document.createElement("strong");
-  creatorName.textContent = creator.stage_name || "PROOFNEAR Creator";
-  const creatorCategory = document.createElement("small");
-  creatorCategory.textContent = [creator.talent_category, creator.district].filter(Boolean).join(" · ");
-  creatorDetails.append(creatorName, creatorCategory);
-
-  const profileLink = document.createElement("a");
-  profileLink.className = "follow-link";
-  profileLink.href = "talent-profile.html?id=" + encodeURIComponent(creator.user_id);
-  profileLink.textContent = "View profile";
-  creatorBar.append(avatar, creatorDetails, profileLink);
-
-  const media = document.createElement("div");
-  media.className = "video-media";
-  const mediaUrl = safeMediaUrl(item.media_url);
-
-  if (mediaUrl && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(mediaUrl)) {
-    const video = document.createElement("video");
-    video.src = mediaUrl;
-    video.controls = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    video.setAttribute("controlsList", "nodownload");
-    video.setAttribute("aria-label", item.title || "Creator video");
-    media.appendChild(video);
-  } else if (mediaUrl && /youtube\.com|youtu\.be/i.test(mediaUrl)) {
-    const link = document.createElement("a");
-    link.href = mediaUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.className = "external-video-link";
-    link.textContent = "▶ Watch this video";
-    media.appendChild(link);
-  } else if (mediaUrl) {
-    const link = document.createElement("a");
-    link.href = mediaUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.className = "external-video-link";
-    link.textContent = "▶ Open creator video";
-    media.appendChild(link);
-  }
-
-  const details = document.createElement("div");
-  details.className = "video-details";
-  const title = document.createElement("h2");
-  title.textContent = item.title || "Untitled creator video";
-  const description = document.createElement("p");
-  description.textContent = item.description || "";
-  const portfolioLink = document.createElement("a");
-  portfolioLink.href = "creator-portfolio.html?id=" + encodeURIComponent(creator.user_id);
-  portfolioLink.textContent = "View creator portfolio →";
-  details.append(title, description, portfolioLink);
-
-  card.append(creatorBar, media, details);
-  return card;
-}
-
-async function loadVideoFeed() {
-  const feed = document.getElementById("videoFeed");
-  const status = document.getElementById("feedStatus");
-  const empty = document.getElementById("feedEmpty");
-
-  const { data: items, error: itemError } = await arenaClient
-    .from("creator_portfolio_items")
-    .select("id,creator_user_id,title,description,media_type,media_url,created_at")
-    .eq("media_type", "Video")
-    .order("created_at", { ascending: false })
-    .limit(30);
-
-  if (itemError) {
-    console.error("Talent Arena video feed error:", itemError);
-    status.textContent = "Videos are temporarily unavailable. You can still explore approved creators.";
-    empty.hidden = false;
-    return;
-  }
-
-  if (!items || items.length === 0) {
-    status.textContent = "No creator videos have been published yet.";
-    empty.hidden = false;
-    return;
-  }
-
-  const creatorIds = [...new Set(items.map(item => item.creator_user_id).filter(Boolean))];
-  if (!creatorIds.length) {
-    status.textContent = "No creator videos are available yet.";
-    empty.hidden = false;
-    return;
-  }
-
-  const { data: creators, error: creatorError } = await arenaClient
-    .from("creator_profiles")
-    .select("user_id,stage_name,talent_category,district,profile_photo_url,approval_status")
-    .in("user_id", creatorIds)
-    .eq("approval_status", "approved");
-
-  if (creatorError) {
-    console.error("Talent Arena creator lookup error:", creatorError);
-    status.textContent = "Creator details are temporarily unavailable. Please try again later.";
-    empty.hidden = false;
-    return;
-  }
-
-  const creatorMap = new Map((creators || []).map(creator => [creator.user_id, creator]));
-  const visibleItems = items.filter(item => creatorMap.has(item.creator_user_id));
-
-  feed.replaceChildren();
-  visibleItems.forEach(item => {
-    feed.appendChild(createFeedCard(item, creatorMap.get(item.creator_user_id)));
-  });
-
-  if (!visibleItems.length) {
-    status.textContent = "No approved creator videos are available yet.";
-    empty.hidden = false;
-    return;
-  }
-
-  status.textContent = "Discover videos from PROOFNEAR creators.";
-  empty.hidden = true;
-}
-
-loadVideoFeed();
+const client=supabase.createClient("https://hzxaamykvnvfillpkfom.supabase.co","sb_publishable_G2EnYQpTGlkQkGVWn6yqlQ_2gaKnvbH");
+const $=id=>document.getElementById(id);
+let user=null,profile=null,stream=null,recorder=null,chunks=[],file=null,mode="post",facing="user",openChallenges=[];
+function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("camera").srcObject=null;$("openCamera").disabled=false;$("record").disabled=true;$("switch").disabled=true}
+function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>n.remove());$("camera").classList.add("hidden");$("review").classList.add("hidden");$("placeholder").classList.remove("hidden")}
+function previewFile(f){file=f;stopCamera();clearPreview();$("placeholder").classList.add("hidden");const url=URL.createObjectURL(f);let el;if(f.type.startsWith("image/")){el=document.createElement("img");el.alt="Selected media preview"}else if(f.type.startsWith("video/")){el=document.createElement("video");el.controls=true;el.playsInline=true}else if(f.type.startsWith("audio/")){el=document.createElement("audio");el.controls=true}else{file=null;status("Choose a photo, audio or video file.",true);return}el.className="picked-preview";el.src=url;el.style.cssText="width:100%;height:100%;object-fit:contain";$("preview").appendChild(el);status("Media ready. Add a title and publish.")}
+async function openCamera(){if(!navigator.mediaDevices?.getUserMedia){status("Camera is unavailable in this browser. Choose a file instead.",true);return}try{stopCamera();stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:facing,width:{ideal:1080},height:{ideal:1920}}});clearPreview();$("placeholder").classList.add("hidden");$("camera").classList.remove("hidden");$("camera").srcObject=stream;$("openCamera").disabled=true;$("record").disabled=false;$("switch").disabled=false;status("Camera ready. Tap Record when you are ready.")}catch(e){status("Could not open camera: "+e.message,true)}}
+async function switchCamera(){facing=facing==="user"?"environment":"user";await openCamera()}
+function startRecording(){if(!stream||!window.MediaRecorder){status("Recording is not supported here. Please upload a video instead.",true);return}try{const types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];const mime=types.find(t=>MediaRecorder.isTypeSupported(t));recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onstop=()=>{file=new File(chunks,"proofnear-recording.webm",{type:recorder.mimeType||"video/webm"});$("camera").classList.add("hidden");$("review").src=URL.createObjectURL(file);$("review").classList.remove("hidden");$("stop").classList.add("hidden");$("record").classList.remove("hidden");stopCamera();status("Recording ready. Review it and publish when happy.")};recorder.start(1000);$("record").classList.add("hidden");$("stop").classList.remove("hidden");status("Recording in progress...")}catch(e){status("Recording could not start: "+e.message,true)}}
+function setMode(m){mode=m;$("postTab").classList.toggle("active",m==="post");$("challengeTab").classList.toggle("active",m==="challenge");$("challengeField").classList.toggle("hidden",m!=="challenge");$("publish").textContent=m==="post"?"Publish to Talent Arena":"Submit challenge entry"}
+async function loadChallenges(){const r=await client.from("talent_challenge_registrations").select("challenge_id").eq("user_id",user.id).eq("registration_status","registered");if(r.error)throw r.error;if(!r.data?.length){$("challenge").innerHTML='<option value="">No registered challenges yet</option>';return}const ids=r.data.map(x=>x.challenge_id);const c=await client.from("talent_challenges").select("id,title,starts_at,ends_at,status").in("id",ids).eq("status","published");if(c.error)throw c.error;const now=Date.now();openChallenges=(c.data||[]).filter(x=>(!x.starts_at||new Date(x.starts_at).getTime()<=now)&&(!x.ends_at||new Date(x.ends_at).getTime()>=now));$("challenge").innerHTML='<option value="">Choose a challenge</option>';openChallenges.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.title;$("challenge").appendChild(o)});if(!openChallenges.length)$("challenge").innerHTML='<option value="">No registered challenge is accepting entries now</option>'}
+async function init(){const a=await client.auth.getUser();if(a.error||!a.data.user){status("Please sign in to your approved creator account.",true);$("publish").disabled=true;return}user=a.data.user;const p=await client.from("creator_profiles").select("user_id,stage_name,approval_status").eq("user_id",user.id).maybeSingle();if(p.error)throw p.error;profile=p.data;if(!profile||profile.approval_status!=="approved"){status("An approved creator profile is required. Please use your approved creator account.",true);$("publish").disabled=true;return}status("Welcome, "+(profile.stage_name||"Creator")+". Your studio is ready.");await loadChallenges()}
+function kind(f){if(f.type.startsWith("video/"))return"Video";if(f.type.startsWith("image/"))return"Image";if(f.type.startsWith("audio/"))return"Audio";return null}
+async function publish(){if(!user||!profile||profile.approval_status!=="approved"){status("Sign in with an approved creator account to publish.",true);return}const title=$("title").value.trim(),description=$("description").value.trim();if(!title){status("Please add a title.",true);return}if(!file){status("Record a video or choose media from your phone first.",true);return}const type=kind(file);if(!type){status("Unsupported media type.",true);return}if(file.size>50*1024*1024){status("Your file must not exceed 50 MB.",true);return}const challengeId=mode==="challenge"?$("challenge").value:null;if(mode==="challenge"&&(!challengeId||!openChallenges.some(x=>x.id===challengeId))){status("Choose a registered challenge that is accepting entries.",true);return}
+const btn=$("publish");btn.disabled=true;btn.textContent="Uploading...";let path=null;
+try{const ext=file.type.includes("webm")?"webm":file.type.includes("quicktime")?"mov":file.type.includes("png")?"png":file.type.includes("jpeg")?"jpg":file.type.includes("webp")?"webp":file.type.includes("mpeg")?"mp3":file.type.includes("wav")?"wav":file.type.includes("ogg")?"ogg":file.type.includes("mp4")?"mp4":"bin";path=user.id+"/creator-studio/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("talent-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(up.error)throw up.error;const url=client.storage.from("talent-media").getPublicUrl(path).data.publicUrl;
+if(mode==="post"){const ins=await client.from("creator_portfolio_items").insert({creator_user_id:user.id,title,description,media_type:type,media_url:url});if(ins.error)throw ins.error}
+else{const reg=await client.from("talent_challenge_registrations").select("challenge_id").eq("user_id",user.id).eq("challenge_id",challengeId).eq("registration_status","registered").maybeSingle();if(reg.error)throw reg.error;if(!reg.data)throw Error("You must be registered for this challenge.");const ins=await client.from("talent_challenge_submissions").insert({challenge_id:challengeId,user_id:user.id,title,description:description||null,submission_url:url,submission_status:"submitted"});if(ins.error)throw ins.error}
+status(mode==="post"?"Published! Your work is in your creator portfolio and video posts can appear in For You.":"Your challenge entry has been submitted successfully.");$("title").value="";$("description").value="";$("media").value="";file=null;clearPreview();stopCamera()
+}catch(e){if(path)await client.storage.from("talent-media").remove([path]);status("Could not publish: "+e.message,true)}finally{btn.disabled=false;btn.textContent=mode==="post"?"Publish to Talent Arena":"Submit challenge entry"}}
+$("postTab").addEventListener("click",()=>setMode("post"));$("challengeTab").addEventListener("click",()=>setMode("challenge"));$("openCamera").addEventListener("click",openCamera);$("record").addEventListener("click",startRecording);$("stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});$("switch").addEventListener("click",switchCamera);$("media").addEventListener("change",e=>{if(e.target.files?.[0])previewFile(e.target.files[0])});$("publish").addEventListener("click",publish);window.addEventListener("pagehide",stopCamera);init().catch(e=>status("Could not load your creator account: "+e.message,true));
 </script>
 </body>
 </html>
