@@ -55,7 +55,64 @@ h1{font-size:30px;line-height:1.1;margin:7px 0}.heading p,.hint,.note{color:var(
 <button class="btn danger hidden" id="stop" type="button">■ Stop recording</button>  
 <button class="btn secondary" id="switch" type="button" disabled>↻ Switch camera</button>  
 </div>  
-<label class="filepick" for="media">▧ Choose photo, audio or video from phone<input id="media" type="file" accept="image/*,video/*,audio/*"></label>  
+
+<section class="filter-lab" id="filterLab">
+  <div class="filter-heading">
+    <div>
+      <span class="eyebrow">CREATOR TOOLS</span>
+      <h2>✨ Filter Lab</h2>
+      <p>Find your look. Create your signature.</p>
+    </div>
+    <span class="filter-live">LIVE PREVIEW</span>
+  </div>
+
+  <div class="filter-presets" id="filterPresets">
+    <button type="button" class="filter-preset active" data-filter="natural">Natural</button>
+    <button type="button" class="filter-preset" data-filter="golden">Golden</button>
+    <button type="button" class="filter-preset" data-filter="cinematic">Cinematic</button>
+    <button type="button" class="filter-preset" data-filter="vintage">Vintage</button>
+    <button type="button" class="filter-preset" data-filter="cool">Cool</button>
+    <button type="button" class="filter-preset" data-filter="mono">B&W</button>
+  </div>
+
+  <div class="filter-controls">
+    <div class="filter-control">
+      <label for="filterBrightness">☀️ Brightness <output id="brightnessValue">100%</output></label>
+      <input id="filterBrightness" type="range" min="50" max="160" value="100">
+    </div>
+    <div class="filter-control">
+      <label for="filterContrast">◐ Contrast <output id="contrastValue">100%</output></label>
+      <input id="filterContrast" type="range" min="50" max="160" value="100">
+    </div>
+    <div class="filter-control">
+      <label for="filterSaturation">🎨 Saturation <output id="saturationValue">100%</output></label>
+      <input id="filterSaturation" type="range" min="0" max="200" value="100">
+    </div>
+    <div class="filter-control">
+      <label for="filterWarmth">🌅 Warmth <output id="warmthValue">0</output></label>
+      <input id="filterWarmth" type="range" min="-50" max="50" value="0">
+    </div>
+    <div class="filter-control">
+      <label for="filterSoftness">✨ Softness <output id="softnessValue">0%</output></label>
+      <input id="filterSoftness" type="range" min="0" max="5" value="0">
+    </div>
+  </div>
+
+  <div class="filter-save">
+    <input id="customFilterName" type="text" maxlength="30" placeholder="Name your custom filter">
+    <button type="button" class="btn primary" id="saveCustomFilter">＋ Save My Filter</button>
+  </div>
+
+  <div class="my-filters">
+    <strong>My saved filters</strong>
+    <div id="savedFilters" class="saved-filters">
+      <span class="hint">Your custom filters will appear here.</span>
+    </div>
+  </div>
+  <button type="button" class="btn secondary reset-filter" id="resetFilter">↺ Reset adjustments</button>
+</section>
+  
+  <label class="filepick" for="media">▧ Choose photo, audio or video from phone<input id="media" type="file" accept="image/*,video/*,audio/*"></label>  
 <p class="note">Camera and microphone permissions are requested only when you tap Open camera. Maximum upload: 50 MB.</p>  
 <div class="field"><label for="title">TITLE *</label><input id="title" maxlength="100" placeholder="Give your work a title"></div>  
 <div class="field"><label for="description">CAPTION</label><textarea id="description" maxlength="500" placeholder="Tell the Arena about your creation..."></textarea></div>  
