@@ -516,31 +516,26 @@ body.editor-mode .note{display:block}
   }
 
   body:not(.editor-mode) .preview video,
-  body:not(.editor-mode) .preview img{
-    width:100%;
-    height:100%;
-    object-fit:contain !important;
-    object-position:center;
-  }
+  
+body:not(.editor-mode) .preview video,
+body:not(.editor-mode) .preview img{
+  width:100%;
+  height:100%;
+  object-fit:cover !important;
+  object-position:center;
+}
 
-  body:not(.editor-mode) #camera{
-    position:relative;
-    z-index:2;
-    object-fit:contain !important;
-    background:transparent;
-  }
+body:not(.editor-mode) #camera{
+  position:relative;
+  z-index:2;
+  object-fit:cover !important;
+  object-position:center;
+  background:#020b09;
+}
 
-  body:not(.editor-mode) #cameraBackdrop{
-    position:absolute;
-    inset:0;
-    z-index:1;
-    width:100%;
-    height:100%;
-    object-fit:cover !important;
-    filter:blur(22px) brightness(.55);
-    transform:scale(1.12);
-  }
-
+body:not(.editor-mode) #cameraBackdrop{
+  display:none !important;
+}
 
   /* Top mode selector */
   body:not(.editor-mode) .tabs{
