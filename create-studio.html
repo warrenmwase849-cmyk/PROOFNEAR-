@@ -241,7 +241,166 @@ if(mode==="post"){const ins=await client.from("creator_portfolio_items").insert(
 else{const reg=await client.from("talent_challenge_registrations").select("challenge_id").eq("user_id",user.id).eq("challenge_id",challengeId).eq("registration_status","registered").maybeSingle();if(reg.error)throw reg.error;if(!reg.data)throw Error("You must be registered for this challenge.");const ins=await client.from("talent_challenge_submissions").insert({challenge_id:challengeId,user_id:user.id,title,description:description||null,submission_url:url,submission_status:"submitted"});if(ins.error)throw ins.error}  
 status(mode==="post"?"Published! Your work is in your creator portfolio and video posts can appear in For You.":"Your challenge entry has been submitted successfully.");$("title").value="";$("description").value="";$("media").value="";file=null;clearPreview();stopCamera()  
 }catch(e){if(path)await client.storage.from("talent-media").remove([path]);status("Could not publish: "+e.message,true)}finally{btn.disabled=false;btn.textContent=mode==="post"?"Publish to Talent Arena":"Submit challenge entry"}}  
-$("postTab").addEventListener("click",()=>setMode("post"));$("challengeTab").addEventListener("click",()=>setMode("challenge"));$("openCamera").addEventListener("click",openCamera);$("record").addEventListener("click",startRecording);$("stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});$("switch").addEventListener("click",switchCamera);$("media").addEventListener("change",e=>{if(e.target.files?.[0])previewFile(e.target.files[0])});$("publish").addEventListener("click",publish);window.addEventListener("pagehide",stopCamera);init().catch(e=>status("Could not load your creator account: "+e.message,true));  
+
+// PROOFNEAR FILTER LAB ENGINE
+const filterDefaults = {
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+  warmth: 0,
+  softness: 0
+};
+
+let filterSettings = {...filterDefaults};
+
+const filterPresets = {
+  natural: {...filterDefaults},
+  golden: {brightness:108,contrast:105,saturation:115,warmth:25,softness:1},
+  cinematic: {brightness:95,contrast:125,saturation:85,warmth:-8,softness:0},
+  vintage: {brightness:108,contrast:90,saturation:75,warmth:30,softness:2},
+  cool: {brightness:105,contrast:110,saturation:95,warmth:-25,softness:0},
+  mono: {brightness:105,contrast:115,saturation:0,warmth:0,softness:0}
+};
+
+function filterCSS(s) {
+  const warmth = Math.abs(s.warmth) / 100;
+  const tone = s.warmth >= 0
+    ? `sepia(${warmth})`
+    : `hue-rotate(${Math.abs(s.warmth) * 0.5}deg)`;
+
+  return `brightness(${s.brightness}%) contrast(${s.contrast}%) saturate(${s.saturation}%) ${tone} blur(${s.softness * 0.25}px)`;
+}
+
+function applyLiveFilter() {
+  const css = filterCSS(filterSettings);
+
+  ["camera", "review"].forEach(id => {
+    if ($(id)) $(id).style.filter = css;
+  });
+
+  document.querySelectorAll(".picked-preview").forEach(el => {
+    el.style.filter = css;
+  });
+
+  $("brightnessValue").textContent = filterSettings.brightness + "%";
+  $("contrastValue").textContent = filterSettings.contrast + "%";
+  $("saturationValue").textContent = filterSettings.saturation + "%";
+  $("warmthValue").textContent = filterSettings.warmth;
+  $("softnessValue").textContent = filterSettings.softness + "%";
+}
+
+function setFilter(settings) {
+  filterSettings = {...settings};
+
+  Object.keys(filterSettings).forEach(key => {
+    const input = $("filter" + key.charAt(0).toUpperCase() + key.slice(1));
+    if (input) input.value = filterSettings[key];
+  });
+
+  applyLiveFilter();
+}
+
+Object.keys(filterDefaults).forEach(key => {
+  const input = $("filter" + key.charAt(0).toUpperCase() + key.slice(1));
+
+  input.addEventListener("input", () => {
+    filterSettings[key] = Number(input.value);
+
+    document.querySelectorAll(".filter-preset").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    applyLiveFilter();
+  });
+});
+
+document.querySelectorAll(".filter-preset").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter-preset").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    setFilter(filterPresets[button.dataset.filter]);
+  });
+});
+
+$("resetFilter").addEventListener("click", () => {
+  document.querySelectorAll(".filter-preset").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  document.querySelector('[data-filter="natural"]').classList.add("active");
+  setFilter(filterDefaults);
+});
+
+function loadMyFilters() {
+  let saved = [];
+
+  try {
+    saved = JSON.parse(localStorage.getItem("proofnear_my_filters") || "[]");
+  } catch (e) {
+    saved = [];
+  }
+
+  $("savedFilters").innerHTML = "";
+
+  if (!saved.length) {
+    $("savedFilters").textContent = "Your custom filters will appear here.";
+    return;
+  }
+
+  saved.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "saved-filter";
+    button.textContent = item.name;
+
+    button.addEventListener("click", () => {
+      setFilter(item.settings);
+      document.querySelectorAll(".filter-preset").forEach(b => {
+        b.classList.remove("active");
+      });
+    });
+
+    $("savedFilters").appendChild(button);
+  });
+}
+
+$("saveCustomFilter").addEventListener("click", () => {
+  const name = $("customFilterName").value.trim();
+
+  if (!name) {
+    status("Give your custom filter a name first.", true);
+    return;
+  }
+
+  let saved = [];
+
+  try {
+    saved = JSON.parse(localStorage.getItem("proofnear_my_filters") || "[]");
+  } catch (e) {
+    saved = [];
+  }
+
+  saved = saved.filter(item => item.name.toLowerCase() !== name.toLowerCase());
+
+  saved.push({
+    name,
+    settings: {...filterSettings}
+  });
+
+  localStorage.setItem("proofnear_my_filters", JSON.stringify(saved));
+
+  $("customFilterName").value = "";
+  loadMyFilters();
+  status("Your custom filter has been saved on this device.");
+});
+
+loadMyFilters();
+applyLiveFilter();
+                                                    
+  $("postTab").addEventListener("click",()=>setMode("post"));$("challengeTab").addEventListener("click",()=>setMode("challenge"));$("openCamera").addEventListener("click",openCamera);$("record").addEventListener("click",startRecording);$("stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});$("switch").addEventListener("click",switchCamera);$("media").addEventListener("change",e=>{if(e.target.files?.[0])previewFile(e.target.files[0])});$("publish").addEventListener("click",publish);window.addEventListener("pagehide",stopCamera);init().catch(e=>status("Could not load your creator account: "+e.message,true));  
 </script>  
 </body>  
 </html>
