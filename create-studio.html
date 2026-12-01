@@ -1558,7 +1558,41 @@ $("saveCustomFilter").addEventListener("click", () => {
 
 loadMyFilters();
 applyLiveFilter();
+
 // PROOFNEAR STUDIO EXIT + ANDROID BACK HANDLING
+async function returnToCamera(){
+  if(recorder && recorder.state !== "inactive"){
+    recorder.onstop = null;
+    recorder.stop();
+  }
+
+  if(renderFrame){
+    cancelAnimationFrame(renderFrame);
+    renderFrame = null;
+  }
+
+  if(recordingStream){
+    recordingStream.getTracks().forEach(track => track.stop());
+    recordingStream = null;
+  }
+
+  recordingCanvas = null;
+  file = null;
+
+  $("media").value = "";
+  $("stop").classList.add("hidden");
+  $("record").classList.remove("hidden");
+
+  document.body.classList.remove("editor-mode");
+
+  stopCamera();
+  clearPreview();
+
+  status("Ready to create again. Take another photo or record a video.");
+
+  await openCamera();
+}
+
 function leaveStudio(){
   const hasDraft = !!file ||
     $("title").value.trim() ||
@@ -1570,7 +1604,10 @@ function leaveStudio(){
       "Leave Create Studio? Your unpublished work will be lost."
     );
 
-    if(!leave) return false;
+    if(!leave){
+      returnToCamera();
+      return false;
+    }
   }
 
   if(recorder && recorder.state !== "inactive"){
@@ -1614,7 +1651,8 @@ window.addEventListener("popstate",()=>{
       location.href
     );
   }
-});                                                  
+});
+                                                  
 $("postTab").addEventListener("click",()=>setMode("post"));$("challengeTab").addEventListener("click",()=>setMode("challenge"));$("openCamera").addEventListener("click",openCamera);$("record").addEventListener("click",captureAction);
 $("photoMode").addEventListener("click",()=>setCaptureMode("photo"));
 $("videoMode").addEventListener("click",()=>setCaptureMode("video"));$("stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});$("switch").addEventListener("click",switchCamera);$("media").addEventListener("change",e=>{if(e.target.files?.[0])previewFile(e.target.files[0])});$("publish").addEventListener("click",publish);window.addEventListener("pagehide",stopCamera);init().catch(e=>status("Could not load your creator account: "+e.message,true));  
