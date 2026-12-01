@@ -839,7 +839,9 @@ video:{
     $("cameraBackdrop").srcObject=stream;
     $("cameraBackdrop").classList.remove("hidden");
     $("cameraBackdrop").play().catch(()=>{});
-
+const mirrorCorrection = facing === "user" ? "scaleX(-1)" : "none";
+$("camera").style.transform = mirrorCorrection;
+$("cameraBackdrop").style.transform = mirrorCorrection;
     $("camera").classList.remove("hidden");
     $("camera").srcObject=stream;
 
