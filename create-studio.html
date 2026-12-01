@@ -856,7 +856,69 @@ $("cameraBackdrop").style.transform = mirrorCorrection;
     status("Could not open camera: "+e.name+" - "+e.message,true);
   }
 }
-  
+  let pinchStartDistance=0;
+let pinchStartZoom=1;
+let zoomTrack=null;
+let zoomMin=1;
+let zoomMax=1;
+let zoomPending=false;
+
+function getTouchDistance(touches){
+  const dx=touches[0].clientX-touches[1].clientX;
+  const dy=touches[0].clientY-touches[1].clientY;
+  return Math.hypot(dx,dy);
+}
+
+$("camera").addEventListener("touchstart",e=>{
+  if(e.touches.length!==2 || !stream) return;
+
+  e.preventDefault();
+
+  zoomTrack=stream.getVideoTracks()[0];
+
+  const capabilities=zoomTrack.getCapabilities?.();
+
+  if(!capabilities || !capabilities.zoom) return;
+
+  zoomMin=capabilities.zoom.min;
+  zoomMax=capabilities.zoom.max;
+
+  pinchStartZoom=zoomTrack.getSettings().zoom || zoomMin;
+  pinchStartDistance=getTouchDistance(e.touches);
+
+},{passive:false});
+
+$("camera").addEventListener("touchmove",e=>{
+  if(e.touches.length!==2 || !zoomTrack || !pinchStartDistance) return;
+
+  e.preventDefault();
+
+  if(zoomPending) return;
+
+  const distance=getTouchDistance(e.touches);
+  const ratio=distance/pinchStartDistance;
+
+  const zoom=Math.max(
+    zoomMin,
+    Math.min(zoomMax,pinchStartZoom*ratio)
+  );
+
+  zoomPending=true;
+
+  zoomTrack.applyConstraints({
+    advanced:[{zoom}]
+  }).catch(()=>{}).finally(()=>{
+    zoomPending=false;
+  });
+
+},{passive:false});
+
+$("camera").addEventListener("touchend",e=>{
+  if(e.touches.length<2){
+    pinchStartDistance=0;
+    zoomTrack=null;
+  }
+},{passive:false});
 function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>n.remove());$("camera").classList.add("hidden");$("review").classList.add("hidden");$("placeholder").classList.remove("hidden")}  
   function previewFile(f){
   document.body.classList.add("editor-mode");
