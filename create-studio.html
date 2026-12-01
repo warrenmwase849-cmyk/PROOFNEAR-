@@ -1002,7 +1002,7 @@ body.editor-mode .preview > video.picked-preview{
     )
   : null;
 const $=id=>document.getElementById(id);  
-let user=null,profile=null,stream=null,recorder=null,chunks=[],file=null,mode="post",facing="user",openChallenges=[];
+let user=null,profile=null,stream=null,recorder=null,chunks=[],file=null,soundFile=null,mode="post",facing="user",openChallenges=[];
 let recordingCanvas=null,recordingStream=null,renderFrame=null;  
 function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}  
 function stopCamera(){
