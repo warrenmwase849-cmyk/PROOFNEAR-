@@ -662,7 +662,34 @@ body:not(.editor-mode) #cameraBackdrop{
     display:block;
   }
 }
-  
+.capture-modes{
+  position:fixed;
+  z-index:75;
+  top:128px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:8px;
+  padding:5px;
+  border-radius:30px;
+  background:#071d19dd;
+  border:1px solid #ffffff44;
+}
+
+.capture-mode{
+  min-width:100px;
+  padding:10px 18px;
+  border:0;
+  border-radius:24px;
+  background:transparent;
+  color:white;
+  font-weight:900;
+}
+
+.capture-mode.active{
+  background:var(--gold);
+  color:#17251d;
+}  
 </style>  
 </head>  
 <body>  
