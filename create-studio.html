@@ -915,6 +915,7 @@ function startRecording(){
     const maxWidth=1080;
     const scale=Math.min(1,maxWidth/video.videoWidth);
 
+    recordingCanvas.width=Math.round(video.videoWidth*scale);
     recordingCanvas.height=Math.round(video.videoHeight*scale);
 
 const ctx=recordingCanvas.getContext("2d");
