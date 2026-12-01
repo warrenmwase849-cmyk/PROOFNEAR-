@@ -983,7 +983,81 @@ function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>
   status("Media ready. Add a title and publish.");
 }
 async function switchCamera(){facing=facing==="user"?"environment":"user";await openCamera()}  
-  
+let captureMode="video";
+
+function setCaptureMode(nextMode){
+  if(recorder && recorder.state!=="inactive"){
+    status("Stop recording before changing camera mode.",true);
+    return;
+  }
+
+  captureMode=nextMode;
+
+  $("photoMode").classList.toggle("active",nextMode==="photo");
+  $("videoMode").classList.toggle("active",nextMode==="video");
+
+  $("record").textContent=nextMode==="photo"?"◎ Take photo":"● Record";
+
+  status(nextMode==="photo"
+    ?"Photo mode ready. Capture a still picture."
+    :"Video mode ready. Record your video.");
+}
+
+function capturePhoto(){
+  const video=$("camera");
+
+  if(!stream || !video.videoWidth || !video.videoHeight){
+    status("Open the camera and wait until it is ready.",true);
+    return;
+  }
+
+  const canvas=document.createElement("canvas");
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+
+  const ctx=canvas.getContext("2d");
+
+  if(!ctx){
+    status("Could not prepare your photo.",true);
+    return;
+  }
+
+  ctx.filter=filterCSS(filterSettings);
+
+  if(facing==="user"){
+    ctx.save();
+    ctx.translate(canvas.width,0);
+    ctx.scale(-1,1);
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    ctx.restore();
+  }else{
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  }
+
+  canvas.toBlob(blob=>{
+    if(!blob){
+      status("Could not capture your photo. Please try again.",true);
+      return;
+    }
+
+    const photo=new File(
+      [blob],
+      "proofnear-photo.jpg",
+      {type:"image/jpeg"}
+    );
+
+    previewFile(photo);
+    status("Photo captured! Review it before publishing.");
+  },"image/jpeg",0.94);
+}
+
+function captureAction(){
+  if(captureMode==="photo"){
+    capturePhoto();
+  }else{
+    startRecording();
+  }
+}
 function startRecording(){
   if(!stream || !window.MediaRecorder){
     status("Recording is not supported here. Please upload a video instead.",true);
