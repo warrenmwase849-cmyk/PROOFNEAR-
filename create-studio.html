@@ -1428,6 +1428,21 @@ $("resetFilter").addEventListener("click", () => {
   setFilter(filterDefaults);
 });
 
+document.querySelectorAll(".editor-tool").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".editor-tool").forEach(item=>{
+      item.classList.remove("active");
+    });
+
+    document.querySelectorAll(".editor-panel").forEach(panel=>{
+      panel.classList.add("hidden");
+    });
+
+    button.classList.add("active");
+    $(button.dataset.panel).classList.remove("hidden");
+  });
+});
+
 function loadMyFilters() {
   let saved = [];
 
