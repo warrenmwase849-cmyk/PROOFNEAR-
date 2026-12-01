@@ -1815,7 +1815,23 @@ window.addEventListener("popstate",()=>{
                                                   
 $("postTab").addEventListener("click",()=>setMode("post"));$("challengeTab").addEventListener("click",()=>setMode("challenge"));$("openCamera").addEventListener("click",openCamera);$("record").addEventListener("click",captureAction);
 $("photoMode").addEventListener("click",()=>setCaptureMode("photo"));
-$("videoMode").addEventListener("click",()=>setCaptureMode("video"));$("stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});$("switch").addEventListener("click",switchCamera);$("media").addEventListener("change",e=>{if(e.target.files?.[0])previewFile(e.target.files[0])});$("publish").addEventListener("click",publish);window.addEventListener("pagehide",stopCamera);init().catch(e=>status("Could not load your creator account: "+e.message,true));  
+$("videoMode").addEventListener("click",()=>setCaptureMode("video"));$("stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});$("switch").addEventListener("click",switchCamera);$("media").addEventListener("change",e=>{
+  if(e.target.files?.[0]) previewFile(e.target.files[0]);
+});
+
+$("soundtrack").addEventListener("change",e=>{
+  const selected=e.target.files?.[0];
+  if(!selected) return;
+
+  if(!selected.type.startsWith("audio/")){
+    status("Please choose an audio file for your soundtrack.",true);
+    e.target.value="";
+    return;
+  }
+
+  soundFile=selected;
+  status("♫ Soundtrack selected: "+selected.name+". Your photo or video preview is unchanged.");
+});$("publish").addEventListener("click",publish);window.addEventListener("pagehide",stopCamera);init().catch(e=>status("Could not load your creator account: "+e.message,true));  
 </script>  
 </body>  
 </html>
