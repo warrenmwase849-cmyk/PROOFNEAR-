@@ -748,59 +748,70 @@ body:not(.editor-mode) #cameraBackdrop{
 </div>  
 
 <section class="filter-lab" id="filterLab">
-  <div class="filter-heading">
+  <div class="editor-heading">
     <div>
-      <span class="eyebrow">CREATOR TOOLS</span>
-      <h2>✨ Filter Lab</h2>
-      <p>Find your look. Create your signature.</p>
+      <span class="eyebrow">PROOFNEAR EDITOR</span>
+      <h2>Make it yours</h2>
     </div>
-    <span class="filter-live">LIVE PREVIEW</span>
+    <button type="button" class="editor-reset" id="resetFilter">↺ Reset</button>
   </div>
 
-  <div class="filter-presets" id="filterPresets">
-    <button type="button" class="filter-preset active" data-filter="natural">Natural</button>
-    <button type="button" class="filter-preset" data-filter="golden">Golden</button>
-    <button type="button" class="filter-preset" data-filter="cinematic">Cinematic</button>
-    <button type="button" class="filter-preset" data-filter="vintage">Vintage</button>
-    <button type="button" class="filter-preset" data-filter="cool">Cool</button>
-    <button type="button" class="filter-preset" data-filter="mono">B&W</button>
+  <div class="editor-toolbar">
+    <button type="button" class="editor-tool active" data-panel="editorFilters">✨ Filters</button>
+    <button type="button" class="editor-tool" data-panel="editorAdjustments">☀ Adjust</button>
+    <button type="button" class="editor-tool" data-panel="editorMyFilters">♡ My Filters</button>
   </div>
 
-  <div class="filter-controls">
-    <div class="filter-control">
-      <label for="filterBrightness">☀️ Brightness <output id="brightnessValue">100%</output></label>
-      <input id="filterBrightness" type="range" min="50" max="160" value="100">
-    </div>
-    <div class="filter-control">
-      <label for="filterContrast">◐ Contrast <output id="contrastValue">100%</output></label>
-      <input id="filterContrast" type="range" min="50" max="160" value="100">
-    </div>
-    <div class="filter-control">
-      <label for="filterSaturation">🎨 Saturation <output id="saturationValue">100%</output></label>
-      <input id="filterSaturation" type="range" min="0" max="200" value="100">
-    </div>
-    <div class="filter-control">
-      <label for="filterWarmth">🌅 Warmth <output id="warmthValue">0</output></label>
-      <input id="filterWarmth" type="range" min="-50" max="50" value="0">
-    </div>
-    <div class="filter-control">
-      <label for="filterSoftness">✨ Softness <output id="softnessValue">0%</output></label>
-      <input id="filterSoftness" type="range" min="0" max="5" value="0">
+  <div class="editor-panel" id="editorFilters">
+    <p class="editor-hint">Choose a look for your creation</p>
+    <div class="filter-presets" id="filterPresets">
+      <button type="button" class="filter-preset active" data-filter="natural">Natural</button>
+      <button type="button" class="filter-preset" data-filter="golden">Golden</button>
+      <button type="button" class="filter-preset" data-filter="cinematic">Cinematic</button>
+      <button type="button" class="filter-preset" data-filter="vintage">Vintage</button>
+      <button type="button" class="filter-preset" data-filter="cool">Cool</button>
+      <button type="button" class="filter-preset" data-filter="mono">B&W</button>
     </div>
   </div>
 
-  <div class="filter-save">
-    <input id="customFilterName" type="text" maxlength="30" placeholder="Name your custom filter">
-    <button type="button" class="btn primary" id="saveCustomFilter">＋ Save My Filter</button>
-  </div>
-
-  <div class="my-filters">
-    <strong>My saved filters</strong>
-    <div id="savedFilters" class="saved-filters">
-      <span class="hint">Your custom filters will appear here.</span>
+  <div class="editor-panel hidden" id="editorAdjustments">
+    <p class="editor-hint">Fine-tune your original look</p>
+    <div class="filter-controls">
+      <div class="filter-control">
+        <label for="filterBrightness">Brightness <output id="brightnessValue">100%</output></label>
+        <input id="filterBrightness" type="range" min="50" max="160" value="100">
+      </div>
+      <div class="filter-control">
+        <label for="filterContrast">Contrast <output id="contrastValue">100%</output></label>
+        <input id="filterContrast" type="range" min="50" max="160" value="100">
+      </div>
+      <div class="filter-control">
+        <label for="filterSaturation">Saturation <output id="saturationValue">100%</output></label>
+        <input id="filterSaturation" type="range" min="0" max="200" value="100">
+      </div>
+      <div class="filter-control">
+        <label for="filterWarmth">Warmth <output id="warmthValue">0</output></label>
+        <input id="filterWarmth" type="range" min="-50" max="50" value="0">
+      </div>
+      <div class="filter-control">
+        <label for="filterSoftness">Softness <output id="softnessValue">0%</output></label>
+        <input id="filterSoftness" type="range" min="0" max="5" value="0">
+      </div>
     </div>
   </div>
-  <button type="button" class="btn secondary reset-filter" id="resetFilter">↺ Reset adjustments</button>
+
+  <div class="editor-panel hidden" id="editorMyFilters">
+    <p class="editor-hint">Save and reuse your favourite looks</p>
+    <div class="filter-save">
+      <input id="customFilterName" type="text" maxlength="30" placeholder="Name your filter">
+      <button type="button" class="btn primary" id="saveCustomFilter">＋ Save</button>
+    </div>
+    <div class="my-filters">
+      <div id="savedFilters" class="saved-filters">
+        <span class="hint">Your saved filters appear here.</span>
+      </div>
+    </div>
+  </div>
 </section>
   
   <label class="filepick" for="media">▧ Choose photo, audio or video from phone<input id="media" type="file" accept="image/*,video/*,audio/*"></label>  
