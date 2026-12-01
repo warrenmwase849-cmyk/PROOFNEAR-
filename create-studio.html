@@ -690,6 +690,121 @@ body:not(.editor-mode) #cameraBackdrop{
   background:var(--gold);
   color:#17251d;
 }  
+
+/* PROOFNEAR COMPACT CREATOR EDITOR */
+.editor-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:12px;
+}
+
+.editor-heading h2{
+  margin:3px 0;
+  font-size:18px;
+}
+
+.editor-reset{
+  border:1px solid #ffffff35;
+  border-radius:20px;
+  padding:8px 13px;
+  background:#173c33;
+  color:white;
+  font-weight:700;
+}
+
+.editor-toolbar{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  padding:5px;
+  margin-bottom:12px;
+  border-radius:13px;
+  background:#020f0c;
+}
+
+.editor-tool{
+  min-width:0;
+  border:0;
+  border-radius:9px;
+  padding:11px 4px;
+  background:transparent;
+  color:#c4d5cc;
+  font-size:12px;
+  font-weight:800;
+}
+
+.editor-tool.active{
+  background:var(--gold);
+  color:#17251d;
+}
+
+.editor-panel{
+  padding:4px 0;
+}
+
+.editor-hint{
+  margin:4px 0 10px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+body.editor-mode .filter-lab{
+  margin:10px 0;
+  padding:12px;
+  border-radius:16px;
+}
+
+body.editor-mode .filter-presets{
+  gap:8px;
+  padding:4px 0 8px;
+}
+
+body.editor-mode .filter-preset{
+  padding:9px 13px;
+  font-size:12px;
+}
+
+body.editor-mode .filter-controls{
+  grid-template-columns:1fr 1fr;
+  gap:13px 14px;
+  margin:8px 0;
+}
+
+body.editor-mode .filter-control label{
+  font-size:11px;
+}
+
+body.editor-mode .filter-control input{
+  margin:5px 0;
+}
+
+body.editor-mode .filter-save{
+  grid-template-columns:1fr auto;
+  gap:8px;
+  margin-top:8px;
+}
+
+body.editor-mode .my-filters{
+  margin-top:10px;
+}
+
+body.editor-mode .saved-filters{
+  gap:7px;
+  margin-top:7px;
+}
+
+body.editor-mode .capture-modes{
+  display:none!important;
+}
+
+@media(max-width:380px){
+  body.editor-mode .filter-controls{
+    grid-template-columns:1fr;
+  }
+}
+  
 </style>  
 </head>  
 <body>  
