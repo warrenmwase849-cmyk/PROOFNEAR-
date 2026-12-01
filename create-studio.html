@@ -915,30 +915,30 @@ function startRecording(){
     const maxWidth=1080;
     const scale=Math.min(1,maxWidth/video.videoWidth);
 
-    recordingCanvas.width=Math.round(video.videoWidth*scale);
     recordingCanvas.height=Math.round(video.videoHeight*scale);
 
-    if(facing==="user"){
-  ctx.save();
-  ctx.translate(recordingCanvas.width,0);
-  ctx.scale(-1,1);
-  ctx.drawImage(video,0,0,recordingCanvas.width,recordingCanvas.height);
-  ctx.restore();
-}else{
-  ctx.drawImage(video,0,0,recordingCanvas.width,recordingCanvas.height);
+const ctx=recordingCanvas.getContext("2d");
+
+if(!ctx) throw new Error("Could not prepare the video editor.");
+
+function drawFilteredFrame(){
+  if(!recordingCanvas || !stream) return;
+
+  ctx.clearRect(0,0,recordingCanvas.width,recordingCanvas.height);
+  ctx.filter=filterCSS(filterSettings);
+
+  if(facing==="user"){
+    ctx.save();
+    ctx.translate(recordingCanvas.width,0);
+    ctx.scale(-1,1);
+    ctx.drawImage(video,0,0,recordingCanvas.width,recordingCanvas.height);
+    ctx.restore();
+  }else{
+    ctx.drawImage(video,0,0,recordingCanvas.width,recordingCanvas.height);
+  }
+
+  renderFrame=requestAnimationFrame(drawFilteredFrame);
 }
-    if(!ctx) throw new Error("Could not prepare the video editor.");
-
-    function drawFilteredFrame(){
-      if(!recordingCanvas || !stream) return;
-
-      ctx.clearRect(0,0,recordingCanvas.width,recordingCanvas.height);
-      ctx.filter=filterCSS(filterSettings);
-      ctx.drawImage(video,0,0,recordingCanvas.width,recordingCanvas.height);
-
-      renderFrame=requestAnimationFrame(drawFilteredFrame);
-    }
-
     drawFilteredFrame();
 
     recordingStream=recordingCanvas.captureStream(30);
