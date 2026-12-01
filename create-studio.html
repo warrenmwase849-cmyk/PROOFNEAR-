@@ -979,7 +979,13 @@ body.editor-mode .preview > video.picked-preview{
   </div>
 </section>
   
-  <label class="filepick" for="media">▧ Choose photo, audio or video from phone<input id="media" type="file" accept="image/*,video/*,audio/*"></label>  
+  <label class="filepick" for="media">▧ Choose photo or video from phone
+  <input id="media" type="file" accept="image/*,video/*">
+</label>
+
+<label class="filepick soundtrack-pick" for="soundtrack">♫ Add a soundtrack (optional)
+  <input id="soundtrack" type="file" accept="audio/*">
+</label> 
 <p class="note">Camera and microphone permissions are requested only when you tap Open camera. Maximum upload: 50 MB.</p>  
 <div class="field"><label for="title">TITLE *</label><input id="title" maxlength="100" placeholder="Give your work a title"></div>  
 <div class="field"><label for="description">CAPTION</label><textarea id="description" maxlength="500" placeholder="Tell the Arena about your creation..."></textarea></div>  
