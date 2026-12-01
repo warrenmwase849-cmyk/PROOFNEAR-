@@ -1558,8 +1558,64 @@ $("saveCustomFilter").addEventListener("click", () => {
 
 loadMyFilters();
 applyLiveFilter();
-                                                    
-  $("postTab").addEventListener("click",()=>setMode("post"));$("challengeTab").addEventListener("click",()=>setMode("challenge"));$("openCamera").addEventListener("click",openCamera);$("record").addEventListener("click",captureAction);
+// PROOFNEAR STUDIO EXIT + ANDROID BACK HANDLING
+function leaveStudio(){
+  const hasDraft = !!file ||
+    $("title").value.trim() ||
+    $("description").value.trim() ||
+    (recorder && recorder.state !== "inactive");
+
+  if(hasDraft){
+    const leave = confirm(
+      "Leave Create Studio? Your unpublished work will be lost."
+    );
+
+    if(!leave) return false;
+  }
+
+  if(recorder && recorder.state !== "inactive"){
+    recorder.onstop = null;
+    recorder.stop();
+  }
+
+  if(renderFrame){
+    cancelAnimationFrame(renderFrame);
+    renderFrame = null;
+  }
+
+  if(recordingStream){
+    recordingStream.getTracks().forEach(track => track.stop());
+    recordingStream = null;
+  }
+
+  recordingCanvas = null;
+  stopCamera();
+
+  window.location.href = "talent-arena.html";
+  return true;
+}
+
+$("exitStudio").addEventListener("click",e=>{
+  e.preventDefault();
+  leaveStudio();
+});
+
+history.pushState(
+  {proofnearStudio:true},
+  "",
+  location.href
+);
+
+window.addEventListener("popstate",()=>{
+  if(!leaveStudio()){
+    history.pushState(
+      {proofnearStudio:true},
+      "",
+      location.href
+    );
+  }
+});                                                  
+$("postTab").addEventListener("click",()=>setMode("post"));$("challengeTab").addEventListener("click",()=>setMode("challenge"));$("openCamera").addEventListener("click",openCamera);$("record").addEventListener("click",captureAction);
 $("photoMode").addEventListener("click",()=>setCaptureMode("photo"));
 $("videoMode").addEventListener("click",()=>setCaptureMode("video"));$("stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});$("switch").addEventListener("click",switchCamera);$("media").addEventListener("change",e=>{if(e.target.files?.[0])previewFile(e.target.files[0])});$("publish").addEventListener("click",publish);window.addEventListener("pagehide",stopCamera);init().catch(e=>status("Could not load your creator account: "+e.message,true));  
 </script>  
