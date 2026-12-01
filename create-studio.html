@@ -1133,6 +1133,11 @@ $("camera").addEventListener("touchend",e=>{
 },{passive:false});
 function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>n.remove());$("camera").classList.add("hidden");$("review").classList.add("hidden");$("placeholder").classList.remove("hidden")}  
   function previewFile(f){
+  if(!f.type.startsWith("image/") && !f.type.startsWith("video/")){
+    status("Choose a photo or video as your main media. Audio belongs in the separate soundtrack picker.",true);
+    return;
+  }
+
   document.body.classList.add("editor-mode");
   file=f;
   stopCamera();
@@ -1145,25 +1150,21 @@ function clearPreview(){document.querySelectorAll(".picked-preview").forEach(n=>
   if(f.type.startsWith("image/")){
     el=document.createElement("img");
     el.alt="Selected media preview";
-  }else if(f.type.startsWith("video/")){
+  }else{
     el=document.createElement("video");
     el.controls=true;
     el.playsInline=true;
-  }else if(f.type.startsWith("audio/")){
-    el=document.createElement("audio");
-    el.controls=true;
-  }else{
-    file=null;
-    status("Choose a photo, audio or video file.",true);
-    return;
   }
 
   el.className="picked-preview";
   el.src=url;
   el.style.cssText="width:100%;height:100%;object-fit:contain";
   $("preview").appendChild(el);
-  status("Media ready. Add a title and publish.");
-}
+
+  status(soundFile
+    ? "Media and soundtrack ready. Add a title and publish."
+    : "Media ready. You can optionally add a soundtrack.");
+  }
 async function switchCamera(){facing=facing==="user"?"environment":"user";await openCamera()}  
 let captureMode="video";
 
