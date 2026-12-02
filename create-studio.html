@@ -7,1231 +7,360 @@
 <title>Create Studio | PROOFNEAR Arena</title>  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
 <style>  
-  
+
 :root {
-  --bg: #061c17;
-  --panel: #0d2b24;
-  --panel2: #153b31;
-  --green: #087466;
-  --green-bright: #0c927e;
-  --gold: #f5c65b;
-  --muted: #a9c0b5;
-  --white: #f8fbf9;
-  --line: #ffffff25;
-  --danger: #b83232;
+  --bg:#020907;
+  --panel:#09241e;
+  --panel2:#10382e;
+  --green:#087466;
+  --gold:#f5c65b;
+  --white:#f8fbf9;
+  --muted:#a9c0b5;
+  --line:#ffffff28;
+  --danger:#b83232;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,-apple-system,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+
+header{
+  height:62px;padding:0 18px;display:flex;align-items:center;
+  justify-content:space-between;position:relative;z-index:100;
+  background:#061c17;border-bottom:1px solid var(--line)
+}
+.brand{font-size:17px;font-weight:950;letter-spacing:.5px}
+.brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:2.5px}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.studio-live-label{font-size:12px;font-weight:850;letter-spacing:1px}
+#exitStudio{
+  width:40px;height:40px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:50%;
+  background:#ffffff12;color:white;font-size:20px
+}
+
+main{width:min(100% - 30px,900px);margin:24px auto 60px}
+.heading{margin:18px 2px}
+.eyebrow{color:var(--gold);font-size:10px;font-weight:900;letter-spacing:2px}
+h1{margin:7px 0;font-size:32px;line-height:1.15}
+.heading p,.hint,.note{color:var(--muted);font-size:13px}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.tab{
+  min-height:48px;border:1px solid var(--line);border-radius:28px;
+  background:#071d19;color:white;font-weight:850
+}
+.tab.active{background:var(--gold);border-color:var(--gold);color:#17251d}
+
+.studio{
+  position:relative;padding:16px;border:1px solid var(--line);
+  border-radius:20px;background:var(--panel)
+}
+.preview{
+  position:relative;display:grid;place-items:center;width:100%;
+  aspect-ratio:9/12;max-height:680px;overflow:hidden;
+  border-radius:16px;background:#010604
+}
+.preview video,.preview img{width:100%;height:100%;object-fit:contain;background:#010604}
+.preview #camera{position:relative;z-index:2}
+.preview #cameraBackdrop{
+  position:absolute;inset:0;z-index:1;width:100%;height:100%;
+  object-fit:cover;filter:blur(22px) brightness(.55);transform:scale(1.12)
+}
+.preview #review{position:absolute;inset:0;z-index:3;width:100%;height:100%}
+.placeholder{padding:25px;text-align:center;color:var(--muted);z-index:5}
+.placeholder b{display:block;color:var(--gold);font-size:64px}
+.placeholder strong{display:block;color:white;font-size:19px}
+.btn{min-height:45px;padding:11px 17px;border:0;border-radius:13px;font-weight:850}
+.primary{background:var(--gold);color:#17251d}
+.secondary{background:var(--panel2);color:white}
+.danger{background:var(--danger);color:white}
+
+/* Camera tools */
+.camera-grid-overlay{
+  position:absolute;inset:0;z-index:4;display:none;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent 33%,#ffffff55 33.2%,transparent 33.5%,transparent 66%,#ffffff55 66.2%,transparent 66.5%),
+    linear-gradient(0deg,transparent 33%,#ffffff55 33.2%,transparent 33.5%,transparent 66%,#ffffff55 66.2%,transparent 66.5%)
+}
+.camera-grid-overlay.active{display:block}
+.recording-indicator{
+  display:none;position:absolute;top:18px;left:18px;z-index:8;
+  padding:6px 12px;border-radius:20px;background:#b51f2b;color:white;
+  font-size:11px;font-weight:950;letter-spacing:1px
+}
+.recording-indicator.active{display:block}
+
+.camera-toolbar{
+  display:flex;justify-content:center;align-items:center;gap:10px;
+  margin:14px 0;padding:10px;border-radius:16px;background:#061b16
+}
+.camera-tool{
+  min-width:58px;min-height:55px;padding:7px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;border:1px solid var(--line);border-radius:14px;
+  background:#10382e;color:white
+}
+.camera-tool span{font-size:21px;line-height:1}
+.camera-tool small{font-size:10px;color:#d9e9e0}
+.camera-tool.active{border-color:var(--gold);color:var(--gold)}
+
+.capture-modes{
+  display:flex;justify-content:center;gap:5px;width:max-content;
+  margin:14px auto;padding:5px;border:1px solid var(--line);
+  border-radius:30px;background:#061b16
+}
+.capture-mode{
+  min-width:100px;padding:10px 18px;border:0;border-radius:24px;
+  background:transparent;color:white;font-size:11px;font-weight:900;letter-spacing:1px
+}
+.capture-mode.active{background:var(--gold);color:#17251d}
+
+.capture-console{
+  display:flex;align-items:center;justify-content:center;gap:35px;
+  margin:18px auto;padding:10px
+}
+.gallery-button{
+  width:60px;height:60px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  border:1px solid var(--line);border-radius:16px;
+  background:#10382e;color:white
+}
+.gallery-button span{font-size:23px}
+.gallery-button small{font-size:10px}
+.shutter-button{
+  width:78px;height:78px;display:grid;place-items:center;
+  border:4px solid white;border-radius:50%;
+  background:transparent;box-shadow:0 0 0 5px #f5c65b44
+}
+.shutter-inner{width:58px;height:58px;border-radius:50%;background:var(--gold)}
+.shutter-button:disabled{opacity:.45}
+#stop{min-width:60px}
+
+/* Effects carousel */
+.live-filter-strip{
+  margin:15px 0;padding:13px;border:1px solid var(--line);
+  border-radius:17px;background:#061b16
+}
+.live-filter-heading{
+  margin-bottom:10px;color:var(--gold);font-size:10px;
+  font-weight:900;letter-spacing:1.5px
+}
+.live-filter-heading span{float:right;color:var(--muted);font-weight:500;letter-spacing:0}
+.live-filter-list{
+  display:flex;gap:18px;overflow-x:auto;padding:5px 3px 9px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch
+}
+.live-filter-list::-webkit-scrollbar,.filter-presets::-webkit-scrollbar{display:none}
+.live-filter{
+  flex:0 0 58px;display:flex;flex-direction:column;align-items:center;
+  gap:7px;padding:0;border:0;background:transparent;color:white
+}
+.filter-circle{
+  width:52px;height:52px;display:grid;place-items:center;
+  border:2px solid #ffffff80;border-radius:50%;font-size:22px;
+  box-shadow:0 4px 15px #0007
+}
+.live-filter.active .filter-circle{border:3px solid var(--gold);box-shadow:0 0 0 3px #f5c65b44}
+.live-filter small{font-size:10px;font-weight:750;white-space:nowrap}
+.natural-circle{background:linear-gradient(135deg,#d7b58c,#526e59)}
+.golden-circle{background:linear-gradient(135deg,#ffe08b,#b76a21)}
+.cinematic-circle{background:linear-gradient(135deg,#263f50,#b08c54)}
+.vintage-circle{background:linear-gradient(135deg,#c18a63,#604331)}
+.cool-circle{background:linear-gradient(135deg,#a5d9e9,#425b91)}
+.mono-circle{background:linear-gradient(135deg,#eee,#333)}
+
+/* Media selection */
+.filepick{
+  display:block;margin:12px 0;padding:13px;border:1px dashed #8ba99b;
+  border-radius:13px;background:var(--panel2);color:white;
+  text-align:center;font-size:13px;font-weight:800
+}
+.filepick input{display:none}
+
+/* Editor */
+.filter-lab{display:none;margin:16px 0;padding:15px;border:1px solid var(--line);border-radius:17px;background:#09241e}
+.editor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.editor-heading h2,.publish-heading h2{margin:4px 0;font-size:20px}
+.editor-reset{padding:9px 14px;border:1px solid var(--line);border-radius:22px;background:var(--panel2);color:white;font-weight:800}
+.editor-toolbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;padding:5px;border-radius:13px;background:#020f0c}
+.editor-tool{padding:11px 4px;border:0;border-radius:9px;background:transparent;color:#c4d5cc;font-size:12px;font-weight:850}
+.editor-tool.active{background:var(--gold);color:#17251d}
+.editor-panel{padding:4px 0}
+.editor-hint{margin:5px 0 12px;color:var(--muted);font-size:12px}
+.filter-presets{display:flex;gap:8px;overflow-x:auto;padding:5px 2px 12px;scrollbar-width:none}
+.filter-preset{flex:0 0 auto;padding:9px 14px;border:1px solid var(--line);border-radius:22px;background:var(--panel2);color:white;font-size:12px;font-weight:800}
+.filter-preset.active{border-color:var(--gold);background:var(--gold);color:#17251d}
+.filter-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.filter-control label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:750}
+.filter-control output{color:var(--gold)}
+.filter-control input{width:100%;margin:7px 0;accent-color:var(--gold)}
+.filter-save{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:12px}
+.filter-save input,.field input,.field textarea,.field select{
+  width:100%;min-width:0;padding:13px;border:1px solid #45675b;
+  border-radius:11px;background:#071f1a;color:white
+}
+.my-filters{margin-top:15px}
+.my-filters>strong{font-size:13px}
+.saved-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.saved-filter{padding:8px 12px;border:1px solid #e5b94f66;border-radius:20px;background:var(--panel2);color:white;font-size:12px}
+
+/* Publishing is deliberately hidden until media is selected */
+.editor-publishing{display:none;margin-top:18px;padding:17px;border:1px solid var(--line);border-radius:17px;background:#071c17}
+.publish-heading{margin-bottom:14px}
+.field{margin:15px 0}
+.field label{display:block;margin-bottom:7px;font-size:12px;font-weight:900;letter-spacing:.4px}
+.field textarea{min-height:95px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus,.filter-save input:focus{
+  outline:none;border-color:var(--gold);box-shadow:0 0 0 2px #f5c65b22
+}
+.publish{width:100%;min-height:52px;margin-top:10px;background:var(--green);color:white;font-size:14px}
+.status{margin:13px 0;padding:12px 14px;border-radius:11px;background:#173c33;color:#d9eee4;font-size:13px;overflow-wrap:anywhere}
+.status.error{background:#542626;color:#ffe0e0}
+.note{margin:12px 4px;text-align:center;font-size:11px}
+
+/* Editor and publish stage */
+body.editor-mode{min-height:100vh;height:auto;overflow-y:auto;background:var(--bg)}
+body.editor-mode header{position:sticky;top:0}
+body.editor-mode main{position:relative;width:min(100% - 28px,760px);height:auto;margin:18px auto 50px;padding:0}
+body.editor-mode .heading{display:block}
+body.editor-mode .studio{position:relative;width:100%;height:auto;padding:14px;overflow:visible;border-radius:18px}
+body.editor-mode .preview{position:relative;width:100%;height:min(55vh,560px);min-height:250px;max-height:560px;aspect-ratio:auto}
+body.editor-mode .preview>img.picked-preview,
+body.editor-mode .preview>video.picked-preview{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  object-fit:contain!important;background:#020907
 }
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  min-height: 100%;
-  background: var(--bg);
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--white);
-  font: 15px/1.5 Inter, system-ui, -apple-system, Arial, sans-serif;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: .5;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.hidden {
-  display: none !important;
-}
-
-/* --------------------------------
-   SHARED HEADER AND BRAND
--------------------------------- */
-
-header {
-  height: 62px;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  z-index: 100;
-  background: #071d19;
-  border-bottom: 1px solid var(--line);
-}
-
-.brand {
-  font-size: 16px;
-  font-weight: 950;
-  letter-spacing: .5px;
-}
-
-.brand small {
-  display: block;
-  color: var(--gold);
-  font-size: 9px;
-  letter-spacing: 2.5px;
-}
-
-#exitStudio {
-  padding: 8px 15px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: #ffffff12;
-  color: white;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-/* --------------------------------
-   DESKTOP CREATOR LAYOUT
--------------------------------- */
-
-main {
-  width: min(100% - 28px, 760px);
-  margin: 24px auto 70px;
-}
-
-.heading {
-  margin: 20px 2px;
-}
-
-.eyebrow {
-  color: var(--gold);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 2px;
-}
-
-h1 {
-  margin: 7px 0;
-  font-size: 34px;
-  line-height: 1.15;
-}
-
-.heading p,
-.hint,
-.note {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin: 18px 0;
-}
-
-.tab {
-  min-height: 48px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--panel);
-  color: #dcebe4;
-  font-weight: 850;
-}
-
-.tab.active {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: #14251c;
-}
-
-.studio {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--panel);
-}
-
-.preview {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 9 / 12;
-  max-height: 680px;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #020907;
-}
-
-.preview video,
-.preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #020907;
-}
-
-.preview #camera {
-  position: relative;
-  z-index: 2;
-}
-
-.preview #cameraBackdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(22px) brightness(.55);
-  transform: scale(1.12);
-}
-
-.preview #review {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-}
-
-.placeholder {
-  padding: 25px;
-  text-align: center;
-  color: var(--muted);
-}
-
-.placeholder b {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--gold);
-  font-size: 60px;
-}
-
-.placeholder strong {
-  display: block;
-  color: white;
-  font-size: 17px;
-}
-
-/* --------------------------------
-   BUTTONS AND CAMERA CONTROLS
--------------------------------- */
-
-.btn {
-  min-height: 45px;
-  padding: 11px 15px;
-  border: 0;
-  border-radius: 12px;
-  font-weight: 850;
-}
-
-.primary {
-  background: var(--gold);
-  color: #17251d;
-}
-
-.secondary {
-  background: var(--panel2);
-  color: white;
-}
-
-.danger {
-  background: var(--danger);
-  color: white;
-}
-
-.camera-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin: 15px 0;
-}
-
-.capture-modes {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  width: fit-content;
-  margin: 15px auto;
-  padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  background: #071d19;
-}
-
-.capture-mode {
-  min-width: 100px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 24px;
-  background: transparent;
-  color: white;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.capture-mode.active {
-  background: var(--gold);
-  color: #17251d;
-}
-
-/* --------------------------------
-   LIVE EFFECTS
--------------------------------- */
-
-.live-filter-strip {
-  margin: 15px 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #09241e;
-}
-
-.live-filter-heading {
-  margin-bottom: 10px;
-  color: var(--gold);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-}
-
-.live-filter-heading span {
-  float: right;
-  color: var(--muted);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.live-filter-list {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  padding: 5px 3px 9px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.live-filter-list::-webkit-scrollbar,
-.filter-presets::-webkit-scrollbar {
-  display: none;
-}
-
-.live-filter {
-  flex: 0 0 58px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: white;
-}
-
-.filter-circle {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #ffffff80;
-  border-radius: 50%;
-  font-size: 22px;
-  box-shadow: 0 4px 15px #0007;
-}
-
-.live-filter.active .filter-circle {
-  border: 3px solid var(--gold);
-  box-shadow: 0 0 0 3px #f5c65b44;
-  transform: scale(1.06);
-}
-
-.live-filter small {
-  font-size: 10px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
-.natural-circle {
-  background: linear-gradient(135deg,#d7b58c,#526e59);
-}
-
-.golden-circle {
-  background: linear-gradient(135deg,#ffe08b,#b76a21);
-}
-
-.cinematic-circle {
-  background: linear-gradient(135deg,#263f50,#b08c54);
-}
-
-.vintage-circle {
-  background: linear-gradient(135deg,#c18a63,#604331);
-}
-
-.cool-circle {
-  background: linear-gradient(135deg,#a5d9e9,#425b91);
-}
-
-.mono-circle {
-  background: linear-gradient(135deg,#eeeeee,#333333);
-}
-
-/* --------------------------------
-   MEDIA PICKERS
--------------------------------- */
-
-.filepick {
-  display: block;
-  margin: 12px 0;
-  padding: 13px;
-  border: 1px dashed #8ba99b;
-  border-radius: 13px;
-  background: var(--panel2);
-  color: white;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.filepick input {
-  display: none;
-}
-
-.soundtrack-pick {
-  display: block;
-}
-
-/* --------------------------------
-   EDITOR
--------------------------------- */
-
-.filter-lab {
-  display: none;
-  margin: 15px 0;
-  padding: 15px;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  background: #09241e;
-}
-
-.editor-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 13px;
-}
-
-.editor-heading h2 {
-  margin: 4px 0;
-  font-size: 19px;
-}
-
-.editor-reset {
-  padding: 9px 14px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--panel2);
-  color: white;
-  font-weight: 800;
-}
-
-.editor-toolbar {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-bottom: 12px;
-  padding: 5px;
-  border-radius: 13px;
-  background: #020f0c;
-}
-
-.editor-tool {
-  min-width: 0;
-  padding: 11px 4px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: #c4d5cc;
-  font-size: 12px;
-  font-weight: 850;
-}
-
-.editor-tool.active {
-  background: var(--gold);
-  color: #17251d;
-}
-
-.editor-panel {
-  padding: 4px 0;
-}
-
-.editor-hint {
-  margin: 5px 0 12px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.filter-presets {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 5px 2px 12px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.filter-preset {
-  flex: 0 0 auto;
-  padding: 9px 14px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--panel2);
-  color: white;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.filter-preset.active {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: #17251d;
-}
-
-.filter-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin: 10px 0;
-}
-
-.filter-control label {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 750;
-}
-
-.filter-control output {
-  color: var(--gold);
-}
-
-.filter-control input {
-  width: 100%;
-  margin: 7px 0;
-  accent-color: var(--gold);
-}
-
-.filter-save {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 9px;
-  margin-top: 12px;
-}
-
-.filter-save input {
-  min-width: 0;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #45675b;
-  border-radius: 10px;
-  background: #071f1a;
-  color: white;
-}
-
-.my-filters {
-  margin-top: 15px;
-}
-
-.my-filters > strong {
-  font-size: 13px;
-}
-
-.saved-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 9px;
-}
-
-.saved-filter {
-  padding: 8px 12px;
-  border: 1px solid #e5b94f66;
-  border-radius: 20px;
-  background: var(--panel2);
-  color: white;
-  font-size: 12px;
-}
-
-.reset-filter {
-  width: 100%;
-  margin-top: 12px;
-}
-
-/* --------------------------------
-   PUBLISH FORM
--------------------------------- */
-
-.field {
-  margin: 15px 0;
-}
-
-.field label {
-  display: block;
-  margin-bottom: 7px;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .4px;
-}
-
-.field input,
-.field textarea,
-.field select {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #45675b;
-  border-radius: 11px;
-  outline: none;
-  background: #071f1a;
-  color: white;
-}
-
-.field input:focus,
-.field textarea:focus,
-.field select:focus,
-.filter-save input:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 2px #f5c65b22;
-}
-
-.field textarea {
-  min-height: 95px;
-  resize: vertical;
-}
-
-.publish {
-  width: 100%;
-  min-height: 50px;
-  margin-top: 10px;
-  background: var(--green);
-  color: white;
-  font-size: 14px;
-}
-
-.status {
-  margin: 13px 0;
-  padding: 12px 14px;
-  border-radius: 11px;
-  background: #173c33;
-  color: #d9eee4;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.status.error {
-  background: #542626;
-  color: #ffe0e0;
-}
-
-.note {
-  margin: 12px 4px;
-  text-align: center;
-  font-size: 11px;
-}
-
-/* --------------------------------
-   EDITOR MODE — FULL WORKSPACE
--------------------------------- */
-
-body.editor-mode {
-  min-height: 100vh;
-  height: auto;
-  overflow-y: auto;
-  background: var(--bg);
-}
-
-body.editor-mode header {
-  position: sticky;
-  top: 0;
-}
-
-body.editor-mode main {
-  position: relative;
-  inset: auto;
-  width: min(100% - 28px, 760px);
-  height: auto;
-  margin: 20px auto 60px;
-  padding: 0;
-}
-
-body.editor-mode .heading {
-  display: block;
-}
-
-body.editor-mode .studio {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  height: auto;
-  margin: 0;
-  padding: 15px;
-  overflow: visible;
-  border: 1px solid var(--line);
-  border-radius: 19px;
-  background: var(--panel);
-}
-
-body.editor-mode .preview {
-  position: relative;
-  inset: auto;
-  display: block;
-  width: 100%;
-  height: min(62vh, 600px);
-  min-height: 260px;
-  max-height: 600px;
-  aspect-ratio: auto;
-  overflow: hidden;
-  border-radius: 15px;
-}
-
-body.editor-mode .preview > img.picked-preview,
-body.editor-mode .preview > video.picked-preview {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  margin: auto;
-  object-fit: contain !important;
-  object-position: center;
-  background: #020b09;
-}
-
-body.editor-mode .preview #review {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
 body.editor-mode .tabs,
+body.editor-mode .camera-toolbar,
 body.editor-mode .capture-modes,
-body.editor-mode .camera-actions,
-body.editor-mode .live-filter-strip {
-  display: none !important;
-}
-
-body.editor-mode .filter-lab {
-  display: block;
-  position: relative;
-  inset: auto;
-  max-height: none;
-  overflow: visible;
-  margin: 14px 0;
-}
-
+body.editor-mode .capture-console,
+body.editor-mode .live-filter-strip{display:none!important}
+body.editor-mode .filter-lab{display:block}
+body.editor-mode .editor-publishing{display:block}
 body.editor-mode .filepick,
 body.editor-mode .field,
 body.editor-mode #publish,
-body.editor-mode #status {
-  display: block !important;
-  position: relative;
-  inset: auto;
-  width: 100%;
-  max-width: none;
-  margin: 13px 0;
+body.editor-mode #status{display:block;width:100%;margin:12px 0}
+body.editor-mode .soundtrack-pick{display:block}
+body.editor-mode .note{display:block}
+
+/* Phone camera layout */
+@media(max-width:700px){
+  html,body{width:100%;min-height:100%;overscroll-behavior-y:contain}
+  body:not(.editor-mode){height:100dvh;min-height:100dvh;overflow:hidden;background:#010604}
+  body:not(.editor-mode) header{
+    position:fixed;top:0;left:0;right:0;height:58px;padding:0 15px;
+    border:0;background:#061c17ed;backdrop-filter:blur(16px);z-index:100
+  }
+  body:not(.editor-mode) main{
+    position:fixed;inset:58px 0 0;width:100%;height:calc(100dvh - 58px);
+    margin:0;padding:0
+  }
+  body:not(.editor-mode) .heading{display:none}
+  body:not(.editor-mode) .studio{
+    position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;
+    overflow:hidden;border:0;border-radius:0;background:#010604
+  }
+  body:not(.editor-mode) .preview{
+    position:absolute;inset:0;width:100%;height:100%;min-height:0;
+    max-height:none;aspect-ratio:auto;border-radius:0;background:#010604
+  }
+  body:not(.editor-mode) .preview::after{
+    content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+    background:linear-gradient(180deg,#0008,transparent 24%,transparent 58%,#0009)
+  }
+  body:not(.editor-mode) .preview #camera{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover!important;touch-action:none
+  }
+  body:not(.editor-mode) .preview #cameraBackdrop{object-fit:cover!important}
+  body:not(.editor-mode) .placeholder{position:relative;z-index:5;padding:24px}
+  body:not(.editor-mode) .placeholder b{font-size:58px}
+  body:not(.editor-mode) .placeholder p{max-width:290px;margin:12px auto 18px}
+
+  body:not(.editor-mode) .tabs{
+    position:fixed;top:70px;left:13px;right:13px;z-index:85;
+    display:flex;gap:9px;margin:0
+  }
+  body:not(.editor-mode) .tabs .tab{
+    flex:1;max-width:190px;min-height:42px;padding:8px 5px;
+    border:1px solid #ffffff45;border-radius:25px;
+    background:#071c17d9;color:white;backdrop-filter:blur(15px);font-size:12px
+  }
+  body:not(.editor-mode) .tabs .tab.active{background:var(--gold);color:#17251d}
+
+  body:not(.editor-mode) .capture-modes{
+    position:fixed;top:124px;left:50%;z-index:86;
+    transform:translateX(-50%);margin:0;padding:5px;
+    background:#061a16dd;backdrop-filter:blur(18px)
+  }
+  body:not(.editor-mode) .capture-mode{min-width:82px;padding:9px 14px}
+
+  body:not(.editor-mode) .camera-toolbar{
+    position:fixed;top:185px;right:10px;z-index:88;
+    display:flex;flex-direction:column;gap:8px;margin:0;padding:0;
+    background:transparent
+  }
+  body:not(.editor-mode) .camera-tool{
+    min-width:48px;width:48px;min-height:48px;padding:5px;
+    border:1px solid #ffffff65;border-radius:50%;
+    background:#061b16c9;backdrop-filter:blur(14px)
+  }
+  body:not(.editor-mode) .camera-tool span{font-size:18px}
+  body:not(.editor-mode) .camera-tool small{font-size:8px}
+
+  body:not(.editor-mode) .capture-console{
+    position:fixed;left:50%;bottom:155px;z-index:90;
+    transform:translateX(-50%);display:flex;align-items:center;
+    justify-content:center;gap:35px;width:100%;margin:0;padding:8px
+  }
+  body:not(.editor-mode) .gallery-button{
+    width:55px;height:55px;border:1px solid #ffffff60;
+    border-radius:15px;background:#061b16dd;backdrop-filter:blur(14px)
+  }
+  body:not(.editor-mode) .shutter-button{
+    width:76px;height:76px;flex:0 0 76px;
+    background:#ffffff25
+  }
+  body:not(.editor-mode) .shutter-inner{width:58px;height:58px}
+
+  body:not(.editor-mode) .live-filter-strip{
+    position:fixed;left:0;right:0;bottom:0;z-index:87;
+    margin:0;padding:10px 14px calc(9px + env(safe-area-inset-bottom));
+    border:0;border-radius:0;background:linear-gradient(transparent,#020907f5 30%)
+  }
+  body:not(.editor-mode) .live-filter-heading{margin-bottom:7px}
+  body:not(.editor-mode) .live-filter-list{gap:17px;padding:4px 3px 7px}
+  body:not(.editor-mode) .filter-circle{width:48px;height:48px}
+  body:not(.editor-mode) .live-filter{flex-basis:54px;gap:5px}
+  body:not(.editor-mode) .note{display:none}
+
+  body.editor-mode{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+  body.editor-mode header{position:sticky;top:0}
+  body.editor-mode main{position:relative;width:100%;height:auto;margin:0;padding:13px 11px 35px}
+  body.editor-mode .heading{display:block;margin:10px 3px 15px}
+  body.editor-mode .heading h1{font-size:25px}
+  body.editor-mode .studio{padding:11px;border-radius:16px}
+  body.editor-mode .preview{height:52dvh;min-height:250px;max-height:520px}
+  body.editor-mode .filter-lab{padding:12px;margin:12px 0}
+  body.editor-mode .filter-controls{grid-template-columns:1fr 1fr;gap:10px}
+  body.editor-mode .filter-presets{flex-wrap:nowrap;overflow-x:auto}
+  body.editor-mode .filter-preset{flex:0 0 auto}
+  body.editor-mode .editor-publishing{padding:13px}
 }
 
-body.editor-mode .note {
-  display: block;
-}
-
-/* --------------------------------
-   MOBILE CAMERA EXPERIENCE
--------------------------------- */
-
-@media (max-width: 700px) {
-  html,
-  body {
-    width: 100%;
-    min-height: 100%;
-  }
-
-  body:not(.editor-mode) {
-    height: 100dvh;
-    min-height: 100dvh;
-    overflow: hidden;
-    background: #020907;
-  }
-
-  body:not(.editor-mode) header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 60px;
-    padding: 0 17px;
-    border: 0;
-    background: linear-gradient(180deg,#061c17ee,#061c1780);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 8px 30px #0003;
-    z-index: 100;
-  }
-
-  body:not(.editor-mode) main {
-    position: fixed;
-    inset: 60px 0 0;
-    width: 100%;
-    height: calc(100dvh - 60px);
-    margin: 0;
-    padding: 0;
-  }
-
-  body:not(.editor-mode) .heading {
-    display: none;
-  }
-
-  body:not(.editor-mode) .studio {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    border-radius: 0;
-    background: #020907;
-  }
-
-  body:not(.editor-mode) .preview {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    max-height: none;
-    aspect-ratio: auto;
-    border-radius: 0;
-    background: #010604;
-  }
-
-  body:not(.editor-mode) .preview::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      #0005 0%,
-      transparent 22%,
-      transparent 62%,
-      #0006 100%
-    );
-  }
-
-  body:not(.editor-mode) .preview #camera {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    object-fit: contain !important;
-    object-position: center;
-    background: transparent;
-    touch-action: none;
-  }
-
-  body:not(.editor-mode) .preview #cameraBackdrop {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover !important;
-    filter: blur(22px) brightness(.55);
-    transform: scale(1.12);
-  }
-
-  body:not(.editor-mode) .preview #review {
-    z-index: 3;
-    object-fit: contain;
-  }
-
-  body:not(.editor-mode) .placeholder {
-    position: relative;
-    z-index: 5;
-    color: #e6f2eb;
-  }
-
-  body:not(.editor-mode) .placeholder b {
-    color: var(--gold);
-    font-size: 65px;
-    text-shadow: 0 0 35px #e5b94f66;
-  }
-
-  /* Post / challenge selector */
-
-  body:not(.editor-mode) .tabs {
-    position: fixed;
-    top: 72px;
-    left: 13px;
-    right: 13px;
-    z-index: 85;
-    display: flex;
-    justify-content: center;
-    gap: 9px;
-    margin: 0;
-  }
-
-  body:not(.editor-mode) .tabs .tab {
-    flex: 1;
-    max-width: 190px;
-    min-height: 43px;
-    padding: 9px 6px;
-    border: 1px solid #ffffff38;
-    border-radius: 25px;
-    background: #071c17c9;
-    color: #e6f2eb;
-    backdrop-filter: blur(18px);
-    font-size: 12px;
-  }
-
-  body:not(.editor-mode) .tabs .tab.active {
-    border-color: var(--gold);
-    background: var(--gold);
-    color: #10251b;
-  }
-
-  /* Photo / video selector */
-
-  body:not(.editor-mode) .capture-modes {
-    position: fixed;
-    top: 128px;
-    left: 50%;
-    z-index: 86;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 4px;
-    margin: 0;
-    padding: 5px;
-    border: 1px solid #ffffff35;
-    border-radius: 30px;
-    background: #061a16cc;
-    backdrop-filter: blur(20px);
-    box-shadow: 0 8px 30px #0004;
-  }
-
-  body:not(.editor-mode) .capture-mode {
-    min-width: 88px;
-    padding: 10px 15px;
-    font-size: 11px;
-  }
-
-  body:not(.editor-mode) .capture-mode.active {
-    background: var(--gold);
-    box-shadow: 0 3px 14px #f5c65b44;
-  }
-
-  /* Capture controls */
-
-  body:not(.editor-mode) .camera-actions {
-    position: fixed;
-    left: 50%;
-    right: auto;
-    bottom: calc(139px + env(safe-area-inset-bottom));
-    z-index: 90;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-    width: auto;
-    margin: 0;
-    transform: translateX(-50%);
-  }
-
-  body:not(.editor-mode) .camera-actions .btn {
-    display: grid;
-    place-items: center;
-    width: 62px;
-    height: 62px;
-    min-height: 62px;
-    padding: 5px;
-    border: 2px solid #ffffffa0;
-    border-radius: 50%;
-    background: #071c17df;
-    color: white;
-    backdrop-filter: blur(16px);
-    box-shadow: 0 7px 24px #0007;
-    font-size: 9px;
-    font-weight: 900;
-    line-height: 1.15;
-    text-align: center;
-  }
-
-  body:not(.editor-mode) .camera-actions #openCamera,
-  body:not(.editor-mode) .camera-actions #record,
-  body:not(.editor-mode) .camera-actions #stop {
-    width: 76px;
-    height: 76px;
-    min-height: 76px;
-    border: 4px solid white;
-    background: var(--gold);
-    color: #10251b;
-    box-shadow: 0 0 0 5px #f5c65b44, 0 8px 28px #0008;
-    font-size: 10px;
-  }
-
-  body:not(.editor-mode) .camera-actions #switch {
-    width: 54px;
-    height: 54px;
-    min-height: 54px;
-    font-size: 9px;
-  }
-
-  body:not(.editor-mode) .camera-actions .danger {
-    background: var(--danger);
-  }
-
-  /* Phone gallery picker */
-
-  body:not(.editor-mode) .filepick {
-    position: fixed;
-    left: 14px;
-    bottom: calc(232px + env(safe-area-inset-bottom));
-    z-index: 88;
-    width: auto;
-    min-width: 125px;
-    max-width: 190px;
-    margin: 0;
-    padding: 11px 14px;
-    border: 1px solid #ffffff50;
-    border-radius: 25px;
-    background: #071c17df;
-    color: white;
-    backdrop-filter: blur(18px);
-    box-shadow: 0 5px 20px #0005;
-    font-size: 11px;
-  }
-
-  /* Effects carousel */
-
-  body:not(.editor-mode) .live-filter-strip {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 87;
-    margin: 0;
-    padding: 9px 14px calc(10px + env(safe-area-inset-bottom));
-    border: 0;
-    border-radius: 0;
-    background: linear-gradient(transparent,#020907ee 35%);
-  }
-
-  body:not(.editor-mode) .live-filter-heading {
-    margin-bottom: 7px;
-    color: #f5d98d;
-    font-size: 10px;
-    letter-spacing: 1.5px;
-  }
-
-  body:not(.editor-mode) .live-filter-list {
-    gap: 18px;
-    padding: 4px 3px 7px;
-  }
-
-  body:not(.editor-mode) .live-filter {
-    flex-basis: 57px;
-    gap: 6px;
-  }
-
-  body:not(.editor-mode) .filter-circle {
-    width: 49px;
-    height: 49px;
-  }
-
-  body:not(.editor-mode) .live-filter small {
-    color: #f1f5f2;
-    font-size: 10px;
-  }
-
-  body:not(.editor-mode) .note {
-    display: none;
-  }
-
-  /* Editor becomes a scrollable workspace */
-
-  body.editor-mode {
-    height: auto;
-    min-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
-    background: var(--bg);
-  }
-
-  body.editor-mode header {
-    position: sticky;
-    top: 0;
-  }
-
-  body.editor-mode main {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: auto;
-    margin: 0;
-    padding: 14px 12px 40px;
-  }
-
-  body.editor-mode .heading {
-    display: block;
-    margin: 12px 3px 16px;
-  }
-
-  body.editor-mode .heading h1 {
-    font-size: 25px;
-  }
-
-  body.editor-mode .studio {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: auto;
-    margin: 0;
-    padding: 12px;
-    overflow: visible;
-    border-radius: 17px;
-  }
-
-  body.editor-mode .preview {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 52dvh;
-    min-height: 250px;
-    max-height: 560px;
-    aspect-ratio: auto;
-    border-radius: 13px;
-  }
-
-  body.editor-mode .preview::after {
-    display: none;
-  }
-
-  body.editor-mode .preview video,
-  body.editor-mode .preview img {
-    object-fit: contain !important;
-  }
-
-  body.editor-mode .tabs,
-  body.editor-mode .capture-modes,
-  body.editor-mode .camera-actions,
-  body.editor-mode .live-filter-strip {
-    display: none !important;
-  }
-
-  body.editor-mode .filter-lab {
-    display: block !important;
-    position: relative;
-    inset: auto;
-    max-height: none;
-    overflow: visible;
-    margin: 13px 0;
-    padding: 12px;
-  }
-
-  body.editor-mode .filter-controls {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  body.editor-mode .filter-presets {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 5px 12px 10px 0;
-    gap: 8px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  body.editor-mode .filter-preset {
-    flex: 0 0 auto;
-  }
-
-  body.editor-mode .filepick,
-  body.editor-mode .field,
-  body.editor-mode #publish,
-  body.editor-mode #status {
-    display: block !important;
-    position: relative;
-    inset: auto;
-    width: 100%;
-    max-width: none;
-    margin: 12px 0;
-  }
-
-  body.editor-mode .soundtrack-pick {
-    display: block !important;
-  }
-
-  body.editor-mode .note {
-    display: block;
-  }
-}
-
-/* --------------------------------
-   SMALL PHONE ADJUSTMENTS
--------------------------------- */
-
-@media (max-width: 380px) {
-  body:not(.editor-mode) .camera-actions {
-    gap: 9px;
-  }
-
-  body:not(.editor-mode) .camera-actions #openCamera,
-  body:not(.editor-mode) .camera-actions #record,
-  body:not(.editor-mode) .camera-actions #stop {
-    width: 68px;
-    height: 68px;
-    min-height: 68px;
-  }
-
-  body.editor-mode .filter-controls {
-    grid-template-columns: 1fr;
-  }
-
-  body.editor-mode .editor-toolbar {
-    gap: 4px;
-  }
-
-  body.editor-mode .editor-tool {
-    font-size: 11px;
-  }
-
-  body.editor-mode .filter-save {
-    grid-template-columns: 1fr;
-  }
+@media(max-width:380px){
+  body:not(.editor-mode) .camera-toolbar{right:7px;gap:6px}
+  body:not(.editor-mode) .camera-tool{width:44px;min-width:44px;min-height:44px}
+  body:not(.editor-mode) .capture-console{gap:25px}
+  body.editor-mode .filter-controls{grid-template-columns:1fr}
+  body.editor-mode .filter-save{grid-template-columns:1fr}
+  body.editor-mode .editor-tool{font-size:11px}
 }
 
 </style>  
