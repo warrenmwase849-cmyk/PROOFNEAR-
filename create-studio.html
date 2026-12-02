@@ -869,6 +869,240 @@ body.editor-mode .soundtrack-pick{
   max-width:none;
   margin:12px 0;
 }
+  
+/* PROOFNEAR DIGITAL CREATOR CAMERA — STAGE 1 */
+@media(max-width:700px){
+
+  body:not(.editor-mode){
+    background:#020907;
+    font-family:Inter,system-ui,-apple-system,sans-serif;
+  }
+
+  body:not(.editor-mode) header{
+    height:60px;
+    padding:0 18px;
+    background:linear-gradient(180deg,#061c17ed,#061c1780);
+    backdrop-filter:blur(18px);
+    border:0;
+    box-shadow:0 8px 30px #0003;
+    z-index:90;
+  }
+
+  body:not(.editor-mode) .brand{
+    font-size:16px;
+    letter-spacing:.4px;
+  }
+
+  body:not(.editor-mode) .brand small{
+    font-size:9px;
+    letter-spacing:2.5px;
+    color:#f5c65b;
+  }
+
+  body:not(.editor-mode) #exitStudio{
+    padding:8px 14px;
+    border:1px solid #ffffff38;
+    border-radius:22px;
+    background:#ffffff16;
+    backdrop-filter:blur(12px);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  body:not(.editor-mode) .preview{
+    background:#010604;
+  }
+
+  body:not(.editor-mode) .preview::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:4;
+    pointer-events:none;
+    background:
+      linear-gradient(180deg,#0005 0%,transparent 24%,
+      transparent 55%,#0005 100%);
+  }
+
+  body:not(.editor-mode) .placeholder{
+    position:relative;
+    z-index:5;
+    color:#e6f2eb;
+  }
+
+  body:not(.editor-mode) .placeholder b{
+    font-size:65px;
+    color:#f5c65b;
+    text-shadow:0 0 35px #e5b94f66;
+  }
+
+  body:not(.editor-mode) .tabs{
+    top:72px;
+    left:14px;
+    right:14px;
+    display:flex;
+    justify-content:center;
+    gap:9px;
+    z-index:85;
+  }
+
+  body:not(.editor-mode) .tabs .tab{
+    flex:1;
+    max-width:190px;
+    min-height:43px;
+    border:1px solid #ffffff38;
+    border-radius:25px;
+    background:#071c17b8;
+    color:#e6f2eb;
+    backdrop-filter:blur(18px);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  body:not(.editor-mode) .tabs .tab.active{
+    background:#f5c65b;
+    color:#10251b;
+    border-color:#f5c65b;
+  }
+
+  body:not(.editor-mode) .capture-modes{
+    top:132px;
+    padding:5px;
+    gap:4px;
+    border:1px solid #ffffff35;
+    background:#061a16bb;
+    backdrop-filter:blur(20px);
+    box-shadow:0 8px 30px #0004;
+    z-index:85;
+  }
+
+  body:not(.editor-mode) .capture-mode{
+    min-width:88px;
+    padding:10px 15px;
+    font-size:11px;
+    letter-spacing:1px;
+  }
+
+  body:not(.editor-mode) .capture-mode.active{
+    background:#f5c65b;
+    box-shadow:0 3px 14px #f5c65b44;
+  }
+
+  body:not(.editor-mode) .camera-actions{
+    top:auto;
+    left:50%;
+    right:auto;
+    bottom:142px;
+    transform:translateX(-50%);
+    width:auto;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:15px;
+    z-index:88;
+  }
+
+  body:not(.editor-mode) .camera-actions .btn{
+    display:grid;
+    place-items:center;
+    width:68px;
+    height:68px;
+    min-height:68px;
+    padding:5px;
+    border-radius:50%;
+    border:2px solid #ffffffa0;
+    background:#071c17d9;
+    color:white;
+    backdrop-filter:blur(16px);
+    box-shadow:0 7px 24px #0007;
+    font-size:10px;
+    font-weight:900;
+    text-align:center;
+  }
+
+  body:not(.editor-mode) .camera-actions #openCamera,
+  body:not(.editor-mode) .camera-actions #record,
+  body:not(.editor-mode) .camera-actions #stop{
+    width:78px;
+    height:78px;
+    min-height:78px;
+    border:4px solid #ffffff;
+    background:#f5c65b;
+    color:#10251b;
+    box-shadow:0 0 0 5px #f5c65b44,0 8px 28px #0008;
+    font-size:11px;
+  }
+
+  body:not(.editor-mode) .camera-actions #switch{
+    width:55px;
+    height:55px;
+    min-height:55px;
+    font-size:10px;
+  }
+
+  body:not(.editor-mode) .camera-actions .btn:disabled{
+    opacity:.55;
+  }
+
+  body:not(.editor-mode) .filepick{
+    left:15px;
+    bottom:235px;
+    width:auto;
+    min-width:125px;
+    padding:11px 15px;
+    border:1px solid #ffffff50;
+    border-radius:25px;
+    background:#071c17d9;
+    color:#fff;
+    backdrop-filter:blur(18px);
+    box-shadow:0 5px 20px #0005;
+    font-size:11px;
+    z-index:87;
+  }
+
+  body:not(.editor-mode) .live-filter-strip{
+    bottom:5px;
+    padding:10px 14px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(transparent,#020907ee 35%);
+    z-index:86;
+  }
+
+  body:not(.editor-mode) .live-filter-heading{
+    font-size:10px;
+    letter-spacing:1.5px;
+    color:#f5d98d;
+  }
+
+  body:not(.editor-mode) .live-filter-list{
+    gap:19px;
+    padding:5px 3px 9px;
+  }
+
+  body:not(.editor-mode) .live-filter{
+    flex-basis:58px;
+    gap:7px;
+  }
+
+  body:not(.editor-mode) .filter-circle{
+    width:52px;
+    height:52px;
+    border:2px solid #ffffff80;
+    box-shadow:0 5px 15px #0008;
+  }
+
+  body:not(.editor-mode) .live-filter.active .filter-circle{
+    border:3px solid #f5c65b;
+    box-shadow:0 0 0 3px #f5c65b44,0 5px 18px #0008;
+  }
+
+  body:not(.editor-mode) .live-filter small{
+    font-size:10px;
+    font-weight:700;
+    color:#f1f5f2;
+  }
+    }
+  
 </style>  
 </head>  
 <body>  
