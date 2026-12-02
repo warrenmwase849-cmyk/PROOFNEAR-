@@ -1542,12 +1542,6 @@ async function publish(){
     btn.textContent=mode==="post"?"Publish to Talent Arena":"Submit challenge entry";
   }
 }
-const btn=$("publish");btn.disabled=true;btn.textContent="Uploading...";let path=null;  
-try{const ext=file.type.includes("webm")?"webm":file.type.includes("quicktime")?"mov":file.type.includes("png")?"png":file.type.includes("jpeg")?"jpg":file.type.includes("webp")?"webp":file.type.includes("mpeg")?"mp3":file.type.includes("wav")?"wav":file.type.includes("ogg")?"ogg":file.type.includes("mp4")?"mp4":"bin";path=user.id+"/creator-studio/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("talent-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(up.error)throw up.error;const url=client.storage.from("talent-media").getPublicUrl(path).data.publicUrl;  
-if(mode==="post"){const ins=await client.from("creator_portfolio_items").insert({creator_user_id:user.id,title,description,media_type:type,media_url:url});if(ins.error)throw ins.error}  
-else{const reg=await client.from("talent_challenge_registrations").select("challenge_id").eq("user_id",user.id).eq("challenge_id",challengeId).eq("registration_status","registered").maybeSingle();if(reg.error)throw reg.error;if(!reg.data)throw Error("You must be registered for this challenge.");const ins=await client.from("talent_challenge_submissions").insert({challenge_id:challengeId,user_id:user.id,title,description:description||null,submission_url:url,submission_status:"submitted"});if(ins.error)throw ins.error}  
-status(mode==="post"?"Published! Your work is in your creator portfolio and video posts can appear in For You.":"Your challenge entry has been submitted successfully.");$("title").value="";$("description").value="";$("media").value="";file=null;clearPreview();stopCamera()  
-}catch(e){if(path)await client.storage.from("talent-media").remove([path]);status("Could not publish: "+e.message,true)}finally{btn.disabled=false;btn.textContent=mode==="post"?"Publish to Talent Arena":"Submit challenge entry"}}  
 
 // PROOFNEAR FILTER LAB ENGINE
 const filterDefaults = {
