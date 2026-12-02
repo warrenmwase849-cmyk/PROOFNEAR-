@@ -1918,5 +1918,489 @@ async function publish(){
     let soundUrl=null;
 
     if(mode==="post" && soundFile){
+      const soundUpload=await uploadAsset(soundFile,"creator-soundtracks");
+      soundPath=soundUpload.path;
+      soundUrl=soundUpload.url;
+    }
+
+    if(mode==="post"){
+      const ins=await client.from("creator_portfolio_items").insert({
+        creator_user_id:user.id,
+        title,
+        description,
+        media_type:type,
+        media_url:mainUpload.url,
+        sound_url:soundUrl
+      });
+
+      if(ins.error) throw ins.error;
+    }else{
+      const reg=await client.from("talent_challenge_registrations")
+        .select("challenge_id")
+        .eq("user_id",user.id)
+        .eq("challenge_id",challengeId)
+        .eq("registration_status","registered")
+        .maybeSingle();
+
+      if(reg.error) throw reg.error;
+      if(!reg.data) throw Error("You must be registered for this challenge.");
+
+      const ins=await client.from("talent_challenge_submissions").insert({
+        challenge_id:challengeId,
+        user_id:user.id,
+        title,
+        description:description||null,
+        submission_url:mainUpload.url,
+        submission_status:"submitted"
+      });
+
+      if(ins.error) throw ins.error;
+    }
+
+    status(mode==="post"
+      ? "Published! Your photo or video and soundtrack are saved in your portfolio."
+      : "Your challenge entry has been submitted successfully.");
+
+    $("title").value="";
+    $("description").value="";
+    $("media").value="";
+    $("soundtrack").value="";
+    file=null;
+    soundFile=null;
+    clearPreview();
+    stopCamera();
+
+  }catch(e){
+    const paths=[mainPath,soundPath].filter(Boolean);
+
+    if(paths.length){
+      await client.storage.from("talent-media").remove(paths);
+    }
+
+    status("Could not publish: "+e.message,true);
+
+  }finally{
+    btn.disabled=false;
+    btn.textContent=mode==="post"?"Publish to Talent Arena":"Submit challenge entry";
+  }
+}
+
+// PROOFNEAR FILTER LAB ENGINE
+const filterDefaults = {
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+  warmth: 0,
+  softness: 0
+};
+
+let filterSettings = {...filterDefaults};
+
+const filterPresets = {
+  natural: {...filterDefaults},
+  golden: {brightness:108,contrast:105,saturation:115,warmth:25,softness:1},
+  cinematic: {brightness:95,contrast:125,saturation:85,warmth:-8,softness:0},
+  vintage: {brightness:108,contrast:90,saturation:75,warmth:30,softness:2},
+  cool: {brightness:105,contrast:110,saturation:95,warmth:-25,softness:0},
+  mono: {brightness:105,contrast:115,saturation:0,warmth:0,softness:0}
+};
+
+function filterCSS(s) {
+  const warmth = Math.abs(s.warmth) / 100;
+  const tone = s.warmth >= 0
+    ? `sepia(${warmth})`
+    : `hue-rotate(${Math.abs(s.warmth) * 0.5}deg)`;
+
+  return `brightness(${s.brightness}%) contrast(${s.contrast}%) saturate(${s.saturation}%) ${tone} blur(${s.softness * 0.25}px)`;
+}
+
+function applyLiveFilter() {
+  const css = filterCSS(filterSettings);
+
+  ["camera", "review"].forEach(id => {
+    if ($(id)) $(id).style.filter = css;
+  });
+
+  document.querySelectorAll(".picked-preview").forEach(el => {
+    el.style.filter = css;
+  });
+
+  $("brightnessValue").textContent = filterSettings.brightness + "%";
+  $("contrastValue").textContent = filterSettings.contrast + "%";
+  $("saturationValue").textContent = filterSettings.saturation + "%";
+  $("warmthValue").textContent = filterSettings.warmth;
+  $("softnessValue").textContent = filterSettings.softness + "%";
+}
+
+document.querySelectorAll(".live-filter").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".live-filter").forEach(item=>{
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    setFilter(filterPresets[button.dataset.filter]);
+  });
+});
+
+function setFilter(settings) {
+  filterSettings = {...settings};
+
+  Object.keys(filterSettings).forEach(key => {
+    const input = $("filter" + key.charAt(0).toUpperCase() + key.slice(1));
+    if (input) input.value = filterSettings[key];
+  });
+
+  applyLiveFilter();
+}
+
+Object.keys(filterDefaults).forEach(key => {
+  const input = $("filter" + key.charAt(0).toUpperCase() + key.slice(1));
+
+  input.addEventListener("input", () => {
+    filterSettings[key] = Number(input.value);
+
+    document.querySelectorAll(".filter-preset").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    applyLiveFilter();
+  });
+});
+
+document.querySelectorAll(".filter-preset").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter-preset").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    setFilter(filterPresets[button.dataset.filter]);
+  });
+});
+
+$("resetFilter").addEventListener("click", () => {
+  document.querySelectorAll(".filter-preset").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  document.querySelector('[data-filter="natural"]').classList.add("active");
+  setFilter(filterDefaults);
+});
+
+document.querySelectorAll(".editor-tool").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".editor-tool").forEach(item=>{
+      item.classList.remove("active");
+    });
+
+    document.querySelectorAll(".editor-panel").forEach(panel=>{
+      panel.classList.add("hidden");
+    });
+
+    button.classList.add("active");
+    $(button.dataset.panel).classList.remove("hidden");
+  });
+});
+
+function loadMyFilters() {
+  let saved = [];
+
+  try {
+    saved = JSON.parse(localStorage.getItem("proofnear_my_filters") || "[]");
+  } catch (e) {
+    saved = [];
+  }
+
+  $("savedFilters").innerHTML = "";
+
+  if (!saved.length) {
+    $("savedFilters").textContent = "Your custom filters will appear here.";
+    return;
+  }
+
+  saved.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "saved-filter";
+    button.textContent = item.name;
+
+    button.addEventListener("click", () => {
+      setFilter(item.settings);
+      document.querySelectorAll(".filter-preset").forEach(b => {
+        b.classList.remove("active");
+      });
+    });
+
+    $("savedFilters").appendChild(button);
+  });
+}
+
+$("saveCustomFilter").addEventListener("click", () => {
+  const name = $("customFilterName").value.trim();
+
+  if (!name) {
+    status("Give your custom filter a name first.", true);
+    return;
+  }
+
+  let saved = [];
+
+  try {
+    saved = JSON.parse(localStorage.getItem("proofnear_my_filters") || "[]");
+  } catch (e) {
+    saved = [];
+  }
+
+  saved = saved.filter(item => item.name.toLowerCase() !== name.toLowerCase());
+
+  saved.push({
+    name,
+    settings: {...filterSettings}
+  });
+
+  localStorage.setItem("proofnear_my_filters", JSON.stringify(saved));
+
+  $("customFilterName").value = "";
+  loadMyFilters();
+  status("Your custom filter has been saved on this device.");
+});
+
+loadMyFilters();
+applyLiveFilter();
+
+// PROOFNEAR STUDIO EXIT + ANDROID BACK HANDLING
+async function returnToCamera(){
+  if(recorder && recorder.state !== "inactive"){
+    recorder.onstop = null;
+    recorder.stop();
+  }
+
+  if(renderFrame){
+    cancelAnimationFrame(renderFrame);
+    renderFrame = null;
+  }
+
+  if(recordingStream){
+    recordingStream.getTracks().forEach(track => track.stop());
+    recordingStream = null;
+  }
+
+  recordingCanvas = null;
+  file = null;
+
+  $("media").value = "";
+  $("stop").classList.add("hidden");
+  $("record").classList.remove("hidden");
+
+  document.body.classList.remove("editor-mode");
+
+  stopCamera();
+  clearPreview();
+
+  status("Ready to create again. Take another photo or record a video.");
+
+  await openCamera();
+}
+
+function leaveStudio(){
+  const hasDraft = !!file ||
+    $("title").value.trim() ||
+    $("description").value.trim() ||
+    (recorder && recorder.state !== "inactive");
+
+  if(hasDraft){
+    const leave = confirm(
+      "Leave Create Studio? Your unpublished work will be lost."
+    );
+
+    if(!leave){
+      returnToCamera();
+      return false;
+    }
+  }
+
+  if(recorder && recorder.state !== "inactive"){
+    recorder.onstop = null;
+    recorder.stop();
+  }
+
+  if(renderFrame){
+    cancelAnimationFrame(renderFrame);
+    renderFrame = null;
+  }
+
+  if(recordingStream){
+    recordingStream.getTracks().forEach(track => track.stop());
+    recordingStream = null;
+  }
+
+  recordingCanvas = null;
+  stopCamera();
+
+  window.location.href = "talent-arena.html";
+  return true;
+}
+
+$("exitStudio").addEventListener("click",e=>{
+  e.preventDefault();
+  leaveStudio();
+});
+
+history.pushState(
+  {proofnearStudio:true},
+  "",
+  location.href
+);
+
+window.addEventListener("popstate",()=>{
+  if(!leaveStudio()){
+    history.pushState(
+      {proofnearStudio:true},
+      "",
+      location.href
+    );
+  }
+});
+
+$("postTab").addEventListener("click",()=>setMode("post"));$("challengeTab").addEventListener("click",()=>setMode("challenge"));$("openCamera").addEventListener("click",openCamera);$("record").addEventListener("click",runCaptureWithTimer);
+$("photoMode").addEventListener("click",()=>setCaptureMode("photo"));
+$("videoMode").addEventListener("click",()=>setCaptureMode("video"));$("stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});$("switch").addEventListener("click",switchCamera);$("media").addEventListener("change",e=>{
+  if(e.target.files?.[0]) previewFile(e.target.files[0]);
+});
+
+$("soundtrack").addEventListener("change",e=>{
+  const selected=e.target.files?.[0];
+  if(!selected) return;
+
+  if(!selected.type.startsWith("audio/")){
+    status("Please choose an audio file for your soundtrack.",true);
+    e.target.value="";
+    return;
+  }
+
+  soundFile=selected;
+  status("♫ Soundtrack selected: "+selected.name+". Your photo or video preview is unchanged.");
+});$("publish").addEventListener("click",publish);window.addEventListener("pagehide",()=>{if(captureTimerHandle)clearInterval(captureTimerHandle);stopCamera()});init().catch(e=>status("Could not load your creator account: "+e.message,true));  
+
+/* PROOFNEAR CAMERA CONTROLS */
+let captureTimer = 0;
+let captureTimerHandle = null;
+let flashEnabled = false;
+let currentZoom = 1;
+
+function setRecordingIndicator(active){
+  const indicator = $("recordingIndicator");
+  if(indicator) indicator.classList.toggle("active", active);
+}
+function updateTimerLabel(){
+  const label = $("timerLabel");
+  if(label) label.textContent = captureTimer ? "Timer " + captureTimer + "s" : "Timer off";
+  $("timerToggle")?.classList.toggle("active", captureTimer !== 0);
+}
+function setCameraGrid(active){
+  $("cameraGrid")?.classList.toggle("active", active);
+  $("gridToggle")?.classList.toggle("active", active);
+}
+function getVideoTrack(){
+  return stream?.getVideoTracks?.()[0] || null;
+}
+async function setTorch(enabled){
+  const track = getVideoTrack();
+  const capabilities = track?.getCapabilities?.();
+  if(!track || !capabilities?.torch){
+    flashEnabled = false;
+    $("flashToggle")?.classList.remove("active");
+    status("Flash/torch is not supported by this camera.", true);
+    return;
+  }
+  try{
+    await track.applyConstraints({advanced:[{torch:enabled}]});
+    flashEnabled = enabled;
+    $("flashToggle")?.classList.toggle("active", enabled);
+    if($("flashLabel")) $("flashLabel").textContent = enabled ? "Flash on" : "Flash off";
+  }catch(error){
+    flashEnabled = false;
+    $("flashToggle")?.classList.remove("active");
+    status("Could not change flash: " + error.message, true);
+  }
+}
+async function changeZoom(direction){
+  const track = getVideoTrack();
+  const caps = track?.getCapabilities?.();
+  if(!track || !caps?.zoom){
+    status("Zoom controls are not supported by this camera. Try pinching the preview.", true);
+    return;
+  }
+  const settings = track.getSettings?.() || {};
+  const min = Number(caps.zoom.min ?? 1);
+  const max = Number(caps.zoom.max ?? 1);
+  const step = Number(caps.zoom.step ?? 0.2);
+  const current = Number(settings.zoom ?? currentZoom ?? min);
+  currentZoom = Math.max(min, Math.min(max, current + direction * Math.max(step, 0.2)));
+  try{
+    await track.applyConstraints({advanced:[{zoom:currentZoom}]});
+    status("Camera zoom: " + currentZoom.toFixed(1) + "×");
+  }catch(error){
+    status("Could not change zoom: " + error.message, true);
+  }
+}
+function runCaptureWithTimer(){
+  if(captureTimerHandle){
+    clearInterval(captureTimerHandle);
+    captureTimerHandle = null;
+    $("record").disabled = false;
+    status("Capture timer cancelled.");
+    return;
+  }
+  if(!captureTimer){
+    captureAction();
+    return;
+  }
+  let remaining = captureTimer;
+  $("record").disabled = true;
+  status("Capture starts in " + remaining + " seconds...");
+  captureTimerHandle = setInterval(()=>{
+    remaining -= 1;
+    if(remaining > 0){
+      status("Capture starts in " + remaining + " seconds...");
+      return;
+    }
+    clearInterval(captureTimerHandle);
+    captureTimerHandle = null;
+    $("record").disabled = false;
+    captureAction();
+  },1000);
+}
+$("galleryButton").addEventListener("click",()=> $("media").click());
+$("timerToggle").addEventListener("click",()=>{
+  captureTimer = captureTimer === 0 ? 3 : captureTimer === 3 ? 10 : 0;
+  updateTimerLabel();
+  status(captureTimer ? "Capture timer set to " + captureTimer + " seconds." : "Capture timer is off.");
+});
+$("gridToggle").addEventListener("click",()=>{
+  const active = !$("cameraGrid").classList.contains("active");
+  setCameraGrid(active);
+});
+$("flashToggle").addEventListener("click",()=>setTorch(!flashEnabled));
+$("zoomIn").addEventListener("click",()=>changeZoom(1));
+$("zoomOut").addEventListener("click",()=>changeZoom(-1));
+
+const originalOpenCamera = openCamera;
+openCamera = async function(){
+  flashEnabled = false;
+  currentZoom = 1;
+  $("flashToggle")?.classList.remove("active");
+  if($("flashLabel")) $("flashLabel").textContent = "Flash off";
+  return originalOpenCamera();
+};
+const originalSwitchCamera = switchCamera;
+switchCamera = async function(){
+  if(flashEnabled) await setTorch(false);
+  return originalSwitchCamera();
+};
+updateTimerLabel();
+
+</script>
 </body>
 </html>
