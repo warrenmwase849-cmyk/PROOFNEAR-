@@ -1101,6 +1101,8 @@ let soundtrackUrl=null;
       canvas.height=size.height;
       const ctx=canvas.getContext("2d");
 
+const canvasStream=canvas.captureStream(30);
+
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;
 if(!AudioContextClass){
   throw Error("Audio mixing is not supported by this browser.");
@@ -1125,15 +1127,14 @@ if(soundFile){
   soundtrack.loop=true;
   soundtrack.preload="auto";
 
-  soundtrackSource=audioContext.createMediaElementSource(soundtrack);
-  soundtrackGain=audioContext.createGain();
+  const soundtrackSource=audioContext.createMediaElementSource(soundtrack);
+  const soundtrackGain=audioContext.createGain();
+
   soundtrackGain.gain.value=Number($("musicVolume").value)/100;
 
   soundtrackSource.connect(soundtrackGain);
   soundtrackGain.connect(mixedAudio);
 }
-
-video.muted=true;
 
 mixedAudio.stream.getAudioTracks().forEach(track=>{
   canvasStream.addTrack(track);
