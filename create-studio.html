@@ -1106,7 +1106,7 @@ if(!AudioContextClass){
   throw Error("Audio mixing is not supported by this browser.");
 }
 
-const audioContext=new AudioContextClass();
+audioContext=new AudioContextClass();
 await audioContext.resume();
 
 const mixedAudio=audioContext.createMediaStreamDestination();
