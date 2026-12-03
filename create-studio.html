@@ -1207,11 +1207,24 @@ await Promise.all(playback);
 
       return result;
     }finally{
-      video.pause();
-video.removeAttribute("src");
-video.load();
-URL.revokeObjectURL(videoUrl);
-    }
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  URL.revokeObjectURL(videoUrl);
+
+  if(soundtrack){
+    soundtrack.pause();
+    soundtrack.removeAttribute("src");
+    soundtrack.load();
+  }
+
+  if(soundtrackUrl){
+    URL.revokeObjectURL(soundtrackUrl);
+  }
+
+  if(audioContext && audioContext.state!=="closed"){
+    await audioContext.close();
+  }
   }
 
   return file;
