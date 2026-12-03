@@ -557,7 +557,15 @@ body.editor-mode .note{display:block}
   <label for="overlayText">Text on your creation</label>
   <input id="overlayText" type="text" maxlength="80"
          placeholder="Type text to place on your video or photo">
+<label for="originalVolume">Original video volume</label>
+<input id="originalVolume" type="range" min="0" max="100" value="100">
 
+<label for="musicVolume">Soundtrack volume</label>
+<input id="musicVolume" type="range" min="0" max="100" value="70">
+
+<p class="clip-note">
+  Both audio tracks are mixed into the exported video.
+</p>
   <p class="clip-note">
     Trim and text edits are included in the exported media when your browser supports video export.
     Your selected soundtrack remains a separate portfolio attachment.
