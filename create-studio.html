@@ -1097,12 +1097,48 @@ video.src=videoUrl;
       canvas.height=size.height;
       const ctx=canvas.getContext("2d");
 
-      const canvasStream=canvas.captureStream(30);
-      const sourceStream=video.captureStream();
-      sourceStream.getAudioTracks().forEach(track=>
-        canvasStream.addTrack(track)
-      );
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+if(!AudioContextClass){
+  throw Error("Audio mixing is not supported by this browser.");
+}
 
+const audioContext=new AudioContextClass();
+await audioContext.resume();
+
+const mixedAudio=audioContext.createMediaStreamDestination();
+
+const originalSource=audioContext.createMediaElementSource(video);
+const originalGain=audioContext.createGain();
+
+originalGain.gain.value=Number($("originalVolume").value)/100;
+originalSource.connect(originalGain);
+originalGain.connect(mixedAudio);
+
+let soundtrack=null;
+let soundtrackUrl=null;
+let soundtrackSource=null;
+let soundtrackGain=null;
+
+if(soundFile){
+  soundtrack=new Audio();
+  soundtrackUrl=URL.createObjectURL(soundFile);
+  soundtrack.src=soundtrackUrl;
+  soundtrack.loop=true;
+  soundtrack.preload="auto";
+
+  soundtrackSource=audioContext.createMediaElementSource(soundtrack);
+  soundtrackGain=audioContext.createGain();
+  soundtrackGain.gain.value=Number($("musicVolume").value)/100;
+
+  soundtrackSource.connect(soundtrackGain);
+  soundtrackGain.connect(mixedAudio);
+}
+
+video.muted=true;
+
+mixedAudio.stream.getAudioTracks().forEach(track=>{
+  canvasStream.addTrack(track);
+});
       const mime=[
         "video/webm;codecs=vp9,opus",
         "video/webm;codecs=vp8,opus",
