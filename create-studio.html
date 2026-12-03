@@ -923,7 +923,246 @@ function kind(f){
   if(f.type.startsWith("image/"))return "Image";
   return null;
 }
+let editorDuration=0;
+let editorOutput=null;
 
+function setupClipEditor(media){
+  editorOutput=null;
+  $("overlayText").value="";
+  $("trimStart").value=0;
+  $("trimEnd").value=0;
+
+  const overlay=document.createElement("div");
+  overlay.className="editor-overlay";
+  overlay.id="editorOverlay";
+  $("preview").appendChild(overlay);
+
+  $("overlayText").oninput=()=>{
+    overlay.textContent=$("overlayText").value;
+  };
+
+  if(media.tagName==="VIDEO"){
+    media.addEventListener("loadedmetadata",()=>{
+      editorDuration=media.duration||0;
+      $("trimEnd").value=editorDuration.toFixed(1);
+      $("clipTimeline").max=editorDuration||100;
+      $("clipTimeline").value=0;
+      $("clipDuration").textContent=
+        "Duration: "+editorDuration.toFixed(1)+" seconds";
+    },{once:true});
+  }else{
+    editorDuration=0;
+    $("clipTimeline").max=100;
+    $("clipDuration").textContent="Photo selected · Text and filters available.";
+  }
+}
+
+$("clipTimeline").addEventListener("input",()=>{
+  const media=document.querySelector(".picked-preview");
+  if(media?.tagName==="VIDEO"){
+    media.currentTime=Number($("clipTimeline").value);
+  }
+});
+
+document.addEventListener("timeupdate",e=>{
+  if(e.target.matches?.(".picked-preview")&&e.target.tagName==="VIDEO"){
+    $("clipTimeline").value=e.target.currentTime;
+  }
+},true);
+
+function drawEditorText(ctx,text,width,height){
+  if(!text)return;
+  const size=Math.max(24,Math.round(width*.055));
+  ctx.font="900 "+size+"px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.lineWidth=Math.max(3,size*.12);
+  ctx.strokeStyle="#000";
+  ctx.fillStyle="#fff";
+
+  const words=text.split(/\s+/);
+  const lines=[];
+  let line="";
+  for(const word of words){
+    const test=line?line+" "+word:word;
+    if(ctx.measureText(test).width>width*.82&&line){
+      lines.push(line);
+      line=word;
+    }else line=test;
+  }
+  if(line)lines.push(line);
+
+  const lineHeight=size*1.2;
+  const startY=height*.48-(lines.length-1)*lineHeight/2;
+  lines.forEach((item,i)=>{
+    ctx.strokeText(item,width/2,startY+i*lineHeight);
+    ctx.fillText(item,width/2,startY+i*lineHeight);
+  });
+}
+
+function canvasDimensions(width,height){
+  const scale=Math.min(1,1080/width,1920/height);
+  return {
+    width:Math.max(2,Math.round(width*scale)),
+    height:Math.max(2,Math.round(height*scale))
+  };
+}
+
+async function exportEditedMedia(){
+  const text=$("overlayText").value.trim();
+  const hasFilter=JSON.stringify(filterSettings)!==
+    JSON.stringify(filterDefaults);
+
+  if(file.type.startsWith("image/")){
+    if(!text&&!hasFilter)return file;
+
+    const image=new Image();
+    image.src=URL.createObjectURL(file);
+
+    try{
+      await new Promise((resolve,reject)=>{
+        image.onload=resolve;
+        image.onerror=reject;
+      });
+
+      const size=canvasDimensions(image.naturalWidth,image.naturalHeight);
+      const canvas=document.createElement("canvas");
+      canvas.width=size.width;
+      canvas.height=size.height;
+
+      const ctx=canvas.getContext("2d");
+      ctx.filter=filterCSS(filterSettings);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      ctx.filter="none";
+      drawEditorText(ctx,text,canvas.width,canvas.height);
+
+      const blob=await new Promise(resolve=>
+        canvas.toBlob(resolve,"image/jpeg",.92)
+      );
+      if(!blob)throw Error("Could not export the edited photo.");
+
+      const result=new File(
+        [blob],
+        "proofnear-edited-"+Date.now()+".jpg",
+        {type:"image/jpeg"}
+      );
+      if(result.size>50*1024*1024)
+        throw Error("Edited photo exceeds the 50 MB limit.");
+      return result;
+    }finally{
+      URL.revokeObjectURL(image.src);
+    }
+  }
+
+  if(file.type.startsWith("video/")){
+    const start=Math.max(0,Number($("trimStart").value)||0);
+    const end=Number($("trimEnd").value)||editorDuration;
+
+    if(!editorDuration||end<=start||end>editorDuration){
+      throw Error("Check your video trim start and end times.");
+    }
+
+    if(!HTMLCanvasElement.prototype.captureStream||
+       !HTMLMediaElement.prototype.captureStream||
+       typeof MediaRecorder==="undefined"){
+      throw Error("Video export is not supported by this browser. Your original video has not been uploaded as an edited video.");
+    }
+
+    const video=document.createElement("video");
+    video.src=URL.createObjectURL(file);
+    video.playsInline=true;
+    video.muted=false;
+    video.preload="auto";
+
+    try{
+      await new Promise((resolve,reject)=>{
+        video.onloadedmetadata=resolve;
+        video.onerror=()=>reject(Error("Could not load video for editing."));
+      });
+
+      const size=canvasDimensions(video.videoWidth,video.videoHeight);
+      const canvas=document.createElement("canvas");
+      canvas.width=size.width;
+      canvas.height=size.height;
+      const ctx=canvas.getContext("2d");
+
+      const canvasStream=canvas.captureStream(30);
+      const sourceStream=video.captureStream();
+      sourceStream.getAudioTracks().forEach(track=>
+        canvasStream.addTrack(track)
+      );
+
+      const mime=[
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ].find(type=>MediaRecorder.isTypeSupported(type));
+
+      if(!mime)throw Error("This browser cannot export the edited video format.");
+
+      const recorder=new MediaRecorder(canvasStream,{mimeType:mime});
+      const chunks=[];
+
+      const finished=new Promise((resolve,reject)=>{
+        recorder.ondataavailable=e=>{
+          if(e.data.size)chunks.push(e.data);
+        };
+        recorder.onerror=()=>reject(Error("Video export failed."));
+        recorder.onstop=()=>resolve();
+      });
+
+      video.currentTime=start;
+      await new Promise(resolve=>{
+        video.onseeked=resolve;
+      });
+
+      recorder.start(500);
+      await video.play();
+
+      await new Promise((resolve,reject)=>{
+        let frame;
+        const draw=()=>{
+          if(video.currentTime>=end||video.ended){
+            video.pause();
+            recorder.stop();
+            resolve();
+            return;
+          }
+
+          ctx.filter=filterCSS(filterSettings);
+          ctx.drawImage(video,0,0,canvas.width,canvas.height);
+          ctx.filter="none";
+          drawEditorText(ctx,text,canvas.width,canvas.height);
+          frame=requestAnimationFrame(draw);
+        };
+
+        video.onerror=()=>reject(Error("Video playback failed during export."));
+        frame=requestAnimationFrame(draw);
+      });
+
+      await finished;
+      const blob=new Blob(chunks,{type:mime});
+      if(!blob.size)throw Error("The edited video export was empty.");
+
+      const result=new File(
+        [blob],
+        "proofnear-edited-"+Date.now()+".webm",
+        {type:"video/webm"}
+      );
+
+      if(result.size>50*1024*1024)
+        throw Error("Edited video exceeds the 50 MB upload limit.");
+
+      return result;
+    }finally{
+      video.pause();
+      video.src="";
+      URL.revokeObjectURL(video.src);
+    }
+  }
+
+  return file;
+  }
 async function publish(){
   if(!user||!profile||profile.approval_status!=="approved"){
     status("Sign in with an approved creator account to publish.",true);
