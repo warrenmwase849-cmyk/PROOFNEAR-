@@ -1160,8 +1160,9 @@ video.src=videoUrl;
       return result;
     }finally{
       video.pause();
-      video.src="";
-      URL.revokeObjectURL(video.src);
+video.removeAttribute("src");
+video.load();
+URL.revokeObjectURL(videoUrl);
     }
   }
 
