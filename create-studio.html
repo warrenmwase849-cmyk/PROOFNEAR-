@@ -1205,7 +1205,9 @@ async function publish(){
       };
     }
 
-    const mainUpload=await uploadAsset(file,"creator-studio");
+    status("Preparing your edited media...");
+const uploadFile=await exportEditedMedia();
+const mainUpload=await uploadAsset(uploadFile,"creator-studio");
     mainPath=mainUpload.path;
     let soundUrl=null;
 
