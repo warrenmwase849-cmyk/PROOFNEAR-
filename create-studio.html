@@ -1060,7 +1060,7 @@ image.src=imageUrl;
         throw Error("Edited photo exceeds the 50 MB limit.");
       return result;
     }finally{
-      URL.revokeObjectURL(image.src);
+      URL.revokeObjectURL(imageUrl);
     }
   }
 
