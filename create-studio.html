@@ -1222,13 +1222,14 @@ await Promise.all(playback);
     URL.revokeObjectURL(soundtrackUrl);
   }
 
-  if(audioContext && audioContext.state!=="closed"){
+    if(audioContext && audioContext.state!=="closed"){
     await audioContext.close();
+  }
   }
   }
 
   return file;
-  }
+}
 async function publish(){
   if(!user||!profile||profile.approval_status!=="approved"){
     status("Sign in with an approved creator account to publish.",true);
