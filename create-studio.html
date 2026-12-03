@@ -248,7 +248,41 @@ h1{margin:7px 0;font-size:31px;line-height:1.15}
 }
 .status.error{background:#542626;color:#ffe0e0}
 .note{margin:12px 4px;text-align:center;font-size:11px}
-
+/* CREATOR EDITOR UPGRADE */
+body.editor-mode .preview{
+  width:min(100%,430px);
+  aspect-ratio:9/16;
+  height:auto;
+  min-height:0;
+  max-height:75vh;
+  margin:0 auto;
+  background:#000;
+}
+body.editor-mode .preview>img.picked-preview,
+body.editor-mode .preview>video.picked-preview{
+  object-fit:contain!important;
+}
+.editor-overlay{
+  position:absolute;z-index:9;left:8%;right:8%;top:42%;
+  text-align:center;font-size:clamp(18px,5vw,32px);
+  font-weight:950;color:white;white-space:pre-wrap;
+  overflow-wrap:anywhere;text-shadow:0 2px 8px #000,0 0 4px #000;
+  pointer-events:none;
+}
+.clip-editor{
+  margin:15px 0;padding:15px;border:1px solid var(--line);
+  border-radius:16px;background:#061b16;
+}
+.clip-editor h3{margin:0 0 10px;font-size:16px}
+.clip-editor label{display:block;margin:12px 0 5px;font-size:12px;font-weight:850}
+.clip-editor input[type="range"]{width:100%;accent-color:var(--gold)}
+.clip-editor input[type="text"],
+.clip-editor input[type="number"]{
+  width:100%;padding:11px;border:1px solid #45675b;
+  border-radius:10px;background:#071f1a;color:white;
+}
+.clip-time-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.clip-note{color:var(--muted);font-size:11px}
 /* EDITOR MODE */
 body.editor-mode{
   min-height:100vh;height:auto;overflow-y:auto;
