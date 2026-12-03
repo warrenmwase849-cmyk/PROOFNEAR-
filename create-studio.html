@@ -1081,7 +1081,11 @@ image.src=imageUrl;
     const video=document.createElement("video");
     const videoUrl=URL.createObjectURL(file);
 video.src=videoUrl;
-    video.playsInline=true;
+video.playsInline=true;
+
+let audioContext=null;
+let soundtrack=null;
+let soundtrackUrl=null;
     video.muted=false;
     video.preload="auto";
 
