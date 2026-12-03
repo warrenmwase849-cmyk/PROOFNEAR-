@@ -1166,8 +1166,11 @@ mixedAudio.stream.getAudioTracks().forEach(track=>{
 }
 
       recorder.start(500);
-      await video.play();
 
+const playback=[video.play()];
+if(soundtrack)playback.push(soundtrack.play());
+
+await Promise.all(playback);
       await new Promise((resolve,reject)=>{
         let frame;
         const draw=()=>{
