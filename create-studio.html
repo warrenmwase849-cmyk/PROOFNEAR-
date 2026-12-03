@@ -1079,7 +1079,8 @@ image.src=imageUrl;
     }
 
     const video=document.createElement("video");
-    video.src=URL.createObjectURL(file);
+    const videoUrl=URL.createObjectURL(file);
+video.src=videoUrl;
     video.playsInline=true;
     video.muted=false;
     video.preload="auto";
