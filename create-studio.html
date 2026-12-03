@@ -1118,11 +1118,6 @@ originalGain.gain.value=Number($("originalVolume").value)/100;
 originalSource.connect(originalGain);
 originalGain.connect(mixedAudio);
 
-let soundtrack=null;
-let soundtrackUrl=null;
-let soundtrackSource=null;
-let soundtrackGain=null;
-
 if(soundFile){
   soundtrack=new Audio();
   soundtrackUrl=URL.createObjectURL(soundFile);
