@@ -1113,10 +1113,12 @@ video.src=videoUrl;
         recorder.onstop=()=>resolve();
       });
 
-      video.currentTime=start;
-      await new Promise(resolve=>{
-        video.onseeked=resolve;
-      });
+      if(Math.abs(video.currentTime-start)>0.05){
+  await new Promise(resolve=>{
+    video.addEventListener("seeked",resolve,{once:true});
+    video.currentTime=start;
+  });
+}
 
       recorder.start(500);
       await video.play();
