@@ -1026,8 +1026,8 @@ async function exportEditedMedia(){
     if(!text&&!hasFilter)return file;
 
     const image=new Image();
-    const videoUrl=URL.createObjectURL(file);
-video.src=videoUrl;
+const imageUrl=URL.createObjectURL(file);
+image.src=imageUrl;
 
     try{
       await new Promise((resolve,reject)=>{
