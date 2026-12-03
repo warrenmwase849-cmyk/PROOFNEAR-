@@ -536,7 +536,33 @@ body.editor-mode .note{display:block}
         <div class="my-filters"><strong>My saved looks</strong><div id="savedFilters" class="saved-filters">Your saved filters appear here.</div></div>
       </div>
     </section>
+<section class="clip-editor" id="clipEditor">
+  <h3>✂ Clip editor</h3>
 
+  <label for="clipTimeline">Timeline · Preview position</label>
+  <input id="clipTimeline" type="range" min="0" max="100" value="0">
+  <div class="clip-note" id="clipDuration">Choose a video to edit its timeline.</div>
+
+  <div class="clip-time-row">
+    <div>
+      <label for="trimStart">Trim start (seconds)</label>
+      <input id="trimStart" type="number" min="0" step="0.1" value="0">
+    </div>
+    <div>
+      <label for="trimEnd">Trim end (seconds)</label>
+      <input id="trimEnd" type="number" min="0" step="0.1" value="0">
+    </div>
+  </div>
+
+  <label for="overlayText">Text on your creation</label>
+  <input id="overlayText" type="text" maxlength="80"
+         placeholder="Type text to place on your video or photo">
+
+  <p class="clip-note">
+    Trim and text edits are included in the exported media when your browser supports video export.
+    Your selected soundtrack remains a separate portfolio attachment.
+  </p>
+</section>
     <div class="editor-publishing">
       <div class="publish-heading"><span class="eyebrow">FINISH YOUR CREATION</span><h2>Prepare your post</h2></div>
       <label class="filepick" for="media">▧ Choose photo or video<input id="media" type="file" accept="image/*,video/*"></label>
