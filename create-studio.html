@@ -764,12 +764,38 @@ function startRecording(){
   }
   try{
     recordingCanvas=document.createElement("canvas");
-    const maxWidth=1080;
-    const scale=Math.min(1,maxWidth/video.videoWidth);
-    recordingCanvas.width=Math.round(video.videoWidth*scale);
-    recordingCanvas.height=Math.round(video.videoHeight*scale);
-    const ctx=recordingCanvas.getContext("2d");
-    if(!ctx) throw new Error("Could not prepare the video editor.");
+
+// PROOFNEAR vertical video format: 1080 × 1920
+recordingCanvas.width=1080;
+recordingCanvas.height=1920;
+
+const ctx=recordingCanvas.getContext("2d");
+if(!ctx) throw new Error("Could not prepare the video editor.");
+
+function drawCameraFrame(){
+  const scale=Math.max(
+    recordingCanvas.width/video.videoWidth,
+    recordingCanvas.height/video.videoHeight
+  );
+
+  const width=video.videoWidth*scale;
+  const height=video.videoHeight*scale;
+  const x=(recordingCanvas.width-width)/2;
+  const y=(recordingCanvas.height-height)/2;
+
+  ctx.clearRect(0,0,recordingCanvas.width,recordingCanvas.height);
+  ctx.filter=filterCSS(filterSettings);
+
+  if(facing==="user"){
+    ctx.save();
+    ctx.translate(recordingCanvas.width,0);
+    ctx.scale(-1,1);
+    ctx.drawImage(video,x,y,width,height);
+    ctx.restore();
+  }else{
+    ctx.drawImage(video,x,y,width,height);
+  }
+}
 
     function drawFilteredFrame(){
       if(!recordingCanvas || !stream) return;
