@@ -990,12 +990,57 @@ function setupClipEditor(media){
   }
 }
 
+function updateTrimRange(){
+  const media=document.querySelector(".picked-preview");
+  if(media?.tagName!=="VIDEO")return;
+
+  const start=Math.max(0,Number($("trimStart").value)||0);
+  const end=Number($("trimEnd").value)||editorDuration;
+
+  $("trimStart").max=editorDuration;
+  $("trimEnd").max=editorDuration;
+
+  if(start>=end||end>editorDuration){
+    $("clipDuration").textContent="Adjust the trim points to create a valid clip.";
+    return;
+  }
+
+  $("clipDuration").textContent=
+    "Selected clip: "+(end-start).toFixed(1)+" seconds";
+}
+
+$("trimStart").addEventListener("input",updateTrimRange);
+$("trimEnd").addEventListener("input",updateTrimRange);
+
 $("clipTimeline").addEventListener("input",()=>{
   const media=document.querySelector(".picked-preview");
-  if(media?.tagName==="VIDEO"){
-    media.currentTime=Number($("clipTimeline").value);
+  if(media?.tagName!=="VIDEO")return;
+
+  const start=Math.max(0,Number($("trimStart").value)||0);
+  const end=Number($("trimEnd").value)||editorDuration;
+  const position=Number($("clipTimeline").value);
+
+  if(position>=start&&position<=end){
+    media.currentTime=position;
+  }else{
+    media.currentTime=start;
   }
 });
+
+document.addEventListener("timeupdate",e=>{
+  const media=e.target;
+  if(!media.matches?.(".picked-preview")||media.tagName!=="VIDEO")return;
+
+  const start=Math.max(0,Number($("trimStart").value)||0);
+  const end=Number($("trimEnd").value)||editorDuration;
+
+  $("clipTimeline").value=media.currentTime;
+
+  if(media.currentTime<start||media.currentTime>=end){
+    media.pause();
+    if(media.currentTime>=end)media.currentTime=start;
+  }
+},true);
 
 document.addEventListener("timeupdate",e=>{
   if(e.target.matches?.(".picked-preview")&&e.target.tagName==="VIDEO"){
