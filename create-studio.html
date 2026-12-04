@@ -296,8 +296,16 @@ body.editor-mode .studio{
   overflow:visible;border-radius:19px
 }
 body.editor-mode .preview{
-  position:relative;width:100%;height:min(55vh,560px);
-  min-height:250px;max-height:560px;aspect-ratio:auto
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:min(100%,430px);
+  aspect-ratio:9/16;
+  max-height:75vh;
+  margin:0 auto;
+  overflow:hidden;
+  border-radius:17px;
+  background:#010604;
 }
 body.editor-mode .preview>img.picked-preview,
 body.editor-mode .preview>video.picked-preview{
