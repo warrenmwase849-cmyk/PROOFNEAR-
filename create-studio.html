@@ -798,20 +798,11 @@ function drawCameraFrame(){
 }
 
     function drawFilteredFrame(){
-      if(!recordingCanvas || !stream) return;
-      ctx.clearRect(0,0,recordingCanvas.width,recordingCanvas.height);
-      ctx.filter=filterCSS(filterSettings);
-      if(facing==="user"){
-        ctx.save();
-        ctx.translate(recordingCanvas.width,0);
-        ctx.scale(-1,1);
-        ctx.drawImage(video,0,0,recordingCanvas.width,recordingCanvas.height);
-        ctx.restore();
-      }else{
-        ctx.drawImage(video,0,0,recordingCanvas.width,recordingCanvas.height);
-      }
-      renderFrame=requestAnimationFrame(drawFilteredFrame);
-    }
+    function drawFilteredFrame(){
+  if(!recordingCanvas || !stream) return;
+  drawCameraFrame();
+  renderFrame=requestAnimationFrame(drawFilteredFrame);
+}
     drawFilteredFrame();
     recordingStream=recordingCanvas.captureStream(30);
     stream.getAudioTracks().forEach(track=>recordingStream.addTrack(track));
