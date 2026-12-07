@@ -578,6 +578,33 @@ body.editor-mode .note{display:block}
   <label for="overlayText">Text on your creation</label>
   <input id="overlayText" type="text" maxlength="80"
          placeholder="Type text to place on your video or photo">
+  
+<div class="text-customizer">
+  <p class="editor-hint">✨ Customize your text</p>
+
+  <label for="textColor">Text colour</label>
+  <input id="textColor" type="color" value="#ffffff">
+
+  <label for="textSize">Text size</label>
+  <input id="textSize" type="range" min="18" max="64" value="32">
+  <output id="textSizeValue">32px</output>
+
+  <label for="textBackground">Text background</label>
+  <select id="textBackground">
+    <option value="none">No background</option>
+    <option value="dark">Dark background</option>
+    <option value="light">Light background</option>
+    <option value="gold">PROOFNEAR Gold</option>
+  </select>
+
+  <label for="textStyle">Text style</label>
+  <select id="textStyle">
+    <option value="bold">Bold</option>
+    <option value="normal">Regular</option>
+    <option value="italic">Italic</option>
+  </select>
+</div>
+  
 <label for="originalVolume">Original video volume</label>
 <input id="originalVolume" type="range" min="0" max="100" value="100">
 
