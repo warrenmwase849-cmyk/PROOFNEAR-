@@ -262,17 +262,30 @@ body.editor-mode .preview>img.picked-preview,
 body.editor-mode .preview>video.picked-preview{
   object-fit:contain!important;
 }
+
 .editor-overlay{
-  position:absolute;z-index:9;left:8%;right:8%;top:42%;
-  text-align:center;font-size:clamp(18px,5vw,32px);
-  font-weight:950;color:white;white-space:pre-wrap;
-  overflow-wrap:anywhere;text-shadow:0 2px 8px #000,0 0 4px #000;
-  pointer-events:none;
+  position:absolute;
+  z-index:9;
+  left:50%;
+  top:48%;
+  width:84%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  font-size:clamp(18px,5vw,32px);
+  font-weight:950;
+  color:white;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  text-shadow:0 2px 8px #000,0 0 4px #000;
+  pointer-events:auto;
+  touch-action:none;
+  user-select:none;
+  cursor:grab;
 }
-.clip-editor{
-  margin:15px 0;padding:15px;border:1px solid var(--line);
-  border-radius:16px;background:#061b16;
+.editor-overlay:active{
+  cursor:grabbing;
 }
+
 .clip-editor h3{margin:0 0 10px;font-size:16px}
 .clip-editor label{display:block;margin:12px 0 5px;font-size:12px;font-weight:850}
 .clip-editor input[type="range"]{width:100%;accent-color:var(--gold)}
