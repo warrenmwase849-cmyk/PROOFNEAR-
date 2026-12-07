@@ -1067,7 +1067,7 @@ $("textStyle").value="bold";
   overlay.style.left=(editorTextX*100)+"%";
   overlay.style.top=(editorTextY*100)+"%";
   preview.appendChild(overlay);
-
+  updateEditorTextAppearance();
   $("overlayText").oninput=()=>{
     overlay.textContent=$("overlayText").value;
   };
