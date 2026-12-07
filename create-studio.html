@@ -1106,9 +1106,12 @@ document.addEventListener("timeupdate",e=>{
   }
 },true);
 
+
 function drawEditorText(ctx,text,width,height){
   if(!text)return;
+
   const size=Math.max(24,Math.round(width*.055));
+
   ctx.font="900 "+size+"px Arial";
   ctx.textAlign="center";
   ctx.textBaseline="middle";
@@ -1119,22 +1122,31 @@ function drawEditorText(ctx,text,width,height){
   const words=text.split(/\s+/);
   const lines=[];
   let line="";
+
   for(const word of words){
     const test=line?line+" "+word:word;
+
     if(ctx.measureText(test).width>width*.82&&line){
       lines.push(line);
       line=word;
-    }else line=test;
+    }else{
+      line=test;
+    }
   }
+
   if(line)lines.push(line);
 
   const lineHeight=size*1.2;
-  const startY=height*.48-(lines.length-1)*lineHeight/2;
+  const centerX=width*editorTextX;
+  const centerY=height*editorTextY;
+  const startY=centerY-(lines.length-1)*lineHeight/2;
+
   lines.forEach((item,i)=>{
-    ctx.strokeText(item,width/2,startY+i*lineHeight);
-    ctx.fillText(item,width/2,startY+i*lineHeight);
+    ctx.strokeText(item,centerX,startY+i*lineHeight);
+    ctx.fillText(item,centerX,startY+i*lineHeight);
   });
 }
+
 
 function canvasDimensions(width,height){
   const scale=Math.min(1,1080/width,1920/height);
