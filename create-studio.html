@@ -999,6 +999,52 @@ function kind(f){
 let editorDuration=0;
 let editorOutput=null;
 
+let editorTextColor = "#ffffff";
+let editorTextSize = 32;
+let editorTextBackground = "none";
+let editorTextStyle = "bold";
+
+function updateEditorTextAppearance(){
+  const overlay=$("editorOverlay");
+  if(!overlay)return;
+
+  editorTextColor=$("textColor").value;
+  editorTextSize=Number($("textSize").value);
+  editorTextBackground=$("textBackground").value;
+  editorTextStyle=$("textStyle").value;
+
+  overlay.style.color=editorTextColor;
+  overlay.style.fontSize=editorTextSize+"px";
+  overlay.style.fontWeight=editorTextStyle==="bold"?"950":"500";
+  overlay.style.fontStyle=editorTextStyle==="italic"?"italic":"normal";
+
+  const backgrounds={
+    none:"transparent",
+    dark:"rgba(0,0,0,.8)",
+    light:"rgba(255,255,255,.9)",
+    gold:"#f5b544"
+  };
+
+  overlay.style.background=backgrounds[editorTextBackground];
+  overlay.style.padding=editorTextBackground==="none"?"0":"8px 12px";
+  overlay.style.borderRadius="9px";
+
+  if(editorTextBackground==="light"){
+    overlay.style.color="#111111";
+  }else if(editorTextBackground==="gold"){
+    overlay.style.color="#17251d";
+  }else{
+    overlay.style.color=editorTextColor;
+  }
+
+  $("textSizeValue").textContent=editorTextSize+"px";
+}
+
+["textColor","textSize","textBackground","textStyle"].forEach(id=>{
+  $(id).addEventListener("input",updateEditorTextAppearance);
+  $(id).addEventListener("change",updateEditorTextAppearance);
+});
+  
 let editorTextX = 0.50;
 let editorTextY = 0.48;
 
