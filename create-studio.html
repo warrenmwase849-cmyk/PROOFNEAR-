@@ -972,20 +972,63 @@ function kind(f){
 let editorDuration=0;
 let editorOutput=null;
 
+let editorTextX = 0.50;
+let editorTextY = 0.48;
+
 function setupClipEditor(media){
   editorOutput=null;
   $("overlayText").value="";
   $("trimStart").value=0;
   $("trimEnd").value=0;
 
+  editorTextX=0.50;
+  editorTextY=0.48;
+
+  const preview=$("preview");
   const overlay=document.createElement("div");
   overlay.className="editor-overlay";
   overlay.id="editorOverlay";
-  $("preview").appendChild(overlay);
+  overlay.style.left=(editorTextX*100)+"%";
+  overlay.style.top=(editorTextY*100)+"%";
+  preview.appendChild(overlay);
 
   $("overlayText").oninput=()=>{
     overlay.textContent=$("overlayText").value;
   };
+
+  let dragging=false;
+
+  overlay.addEventListener("pointerdown",e=>{
+    if(!$("overlayText").value.trim())return;
+    dragging=true;
+    overlay.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  overlay.addEventListener("pointermove",e=>{
+    if(!dragging)return;
+
+    const rect=preview.getBoundingClientRect();
+
+    editorTextX=Math.max(0.08,Math.min(0.92,
+      (e.clientX-rect.left)/rect.width
+    ));
+
+    editorTextY=Math.max(0.05,Math.min(0.95,
+      (e.clientY-rect.top)/rect.height
+    ));
+
+    overlay.style.left=(editorTextX*100)+"%";
+    overlay.style.top=(editorTextY*100)+"%";
+  });
+
+  overlay.addEventListener("pointerup",()=>{
+    dragging=false;
+  });
+
+  overlay.addEventListener("pointercancel",()=>{
+    dragging=false;
+  });
 
   if(media.tagName==="VIDEO"){
     media.addEventListener("loadedmetadata",()=>{
@@ -999,9 +1042,11 @@ function setupClipEditor(media){
   }else{
     editorDuration=0;
     $("clipTimeline").max=100;
-    $("clipDuration").textContent="Photo selected · Text and filters available.";
+    $("clipDuration").textContent=
+      "Photo selected · Text and filters available.";
   }
 }
+
 
 function updateTrimRange(){
   const media=document.querySelector(".picked-preview");
