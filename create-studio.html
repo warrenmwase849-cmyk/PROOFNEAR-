@@ -2045,6 +2045,7 @@ $("soundtrack").addEventListener("change",e=>{
 
 $("publish").addEventListener("click",publish);
 $("downloadEdited").addEventListener("click",downloadEditedMedia);
+$("backToCamera").addEventListener("click",returnToCamera);
 $("timerToggle").addEventListener("click",()=>{
   captureTimer=captureTimer===0?3:captureTimer===3?10:0;
   updateTimerLabel();
