@@ -735,6 +735,7 @@ let chunks=[], file=null, soundFile=null, mode="post";
 let facing="user", openChallenges=[];
 let recordingCanvas=null, recordingStream=null, renderFrame=null;
 let captureMode="video", captureTimer=0, captureTimerHandle=null;
+let recordingDurationHandle=null;
 let flashEnabled=false, currentZoom=1, pinchStartDistance=0;
 let pinchStartZoom=1, zoomTrack=null, zoomMin=1, zoomMax=1;
 let zoomPending=false, previewObjectUrl=null, reviewObjectUrl=null;
