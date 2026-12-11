@@ -1493,6 +1493,44 @@ await Promise.all(playback);
 
   return file;
 }
+  async function downloadEditedMedia(){
+  if(!file){
+    status("Record or select a photo or video first.",true);
+    return;
+  }
+
+  const btn=$("downloadEdited");
+  btn.disabled=true;
+  btn.textContent="Preparing download...";
+
+  let downloadUrl=null;
+
+  try{
+    status("Preparing your edited creation...");
+
+    const editedFile=await exportEditedMedia();
+
+    downloadUrl=URL.createObjectURL(editedFile);
+
+    const link=document.createElement("a");
+    link.href=downloadUrl;
+    link.download=editedFile.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    status("Your edited creation is ready. Check your Downloads or Gallery.");
+  }catch(e){
+    status("Download failed: "+e.message,true);
+  }finally{
+    if(downloadUrl){
+      setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
+    }
+
+    btn.disabled=false;
+    btn.textContent="Download Edited Creation";
+  }
+  }
 async function publish(){
   if(!user||!profile||profile.approval_status!=="approved"){
     status("Sign in with an approved creator account to publish.",true);
