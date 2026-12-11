@@ -971,7 +971,15 @@ function drawCameraFrame(){
     
   recorder.onstop=()=>{
   setRecordingIndicator(false);
+if(recordingDurationHandle){
+  clearInterval(recordingDurationHandle);
+  recordingDurationHandle=null;
+}
 
+$("countdownOverlay").classList.remove(
+  "active",
+  "recording-duration"
+);
   if(renderFrame)cancelAnimationFrame(renderFrame);
   renderFrame=null;
 
