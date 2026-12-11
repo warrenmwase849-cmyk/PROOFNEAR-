@@ -1555,21 +1555,31 @@ await Promise.all(playback);
     btn.textContent="Download Edited Creation";
   }
   }
+
 async function publish(){
   if(!user||!profile||profile.approval_status!=="approved"){
     status("Sign in with an approved creator account to publish.",true);
     return;
   }
+
   const title=$("title").value.trim();
-  const description=$("description").value.trim();
+  const caption=$("description").value.trim();
+  const hashtags=$("hashtags").value.trim();
+  const description=[caption,hashtags].filter(Boolean).join("\n\n");
+
   if(!title){status("Please add a title.",true);return;}
   if(!file){status("Record a video or choose a photo or video first.",true);return;}
+
   const type=kind(file);
   if(!type){status("Your main media must be a photo or video.",true);return;}
   if(file.size>50*1024*1024){status("Your main media must not exceed 50 MB.",true);return;}
-  if(soundFile&&soundFile.size>50*1024*1024){status("Your soundtrack must not exceed 50 MB.",true);return;}
+  if(soundFile&&soundFile.size>50*1024*1024){
+    status("Your soundtrack must not exceed 50 MB.",true);
+    return;
+  }
 
   const challengeId=mode==="challenge"?$("challenge").value:null;
+
   if(mode==="challenge"&&(!challengeId||!openChallenges.some(x=>x.id===challengeId))){
     status("Choose a registered challenge that is accepting entries.",true);
     return;
@@ -1578,6 +1588,7 @@ async function publish(){
   const btn=$("publish");
   btn.disabled=true;
   btn.textContent="Uploading...";
+
   let mainPath=null,soundPath=null;
 
   try{
@@ -1585,11 +1596,17 @@ async function publish(){
       const ext=asset.name.includes(".")
         ?asset.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")
         :"bin";
+
       const path=user.id+"/"+folder+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+
       const up=await client.storage.from("talent-media").upload(path,asset,{
-        cacheControl:"3600",upsert:false,contentType:asset.type
+        cacheControl:"3600",
+        upsert:false,
+        contentType:asset.type
       });
+
       if(up.error)throw up.error;
+
       return{
         path,
         url:client.storage.from("talent-media").getPublicUrl(path).data.publicUrl
@@ -1597,9 +1614,11 @@ async function publish(){
     }
 
     status("Preparing your edited media...");
-const uploadFile=await exportEditedMedia();
-const mainUpload=await uploadAsset(uploadFile,"creator-studio");
+
+    const uploadFile=await exportEditedMedia();
+    const mainUpload=await uploadAsset(uploadFile,"creator-studio");
     mainPath=mainUpload.path;
+
     let soundUrl=null;
 
     if(mode==="post"&&soundFile){
@@ -1617,7 +1636,9 @@ const mainUpload=await uploadAsset(uploadFile,"creator-studio");
         media_url:mainUpload.url,
         sound_url:soundUrl
       });
+
       if(ins.error)throw ins.error;
+
     }else{
       const reg=await client.from("talent_challenge_registrations")
         .select("challenge_id")
@@ -1625,8 +1646,10 @@ const mainUpload=await uploadAsset(uploadFile,"creator-studio");
         .eq("challenge_id",challengeId)
         .eq("registration_status","registered")
         .maybeSingle();
+
       if(reg.error)throw reg.error;
       if(!reg.data)throw Error("You must be registered for this challenge.");
+
       const ins=await client.from("talent_challenge_submissions").insert({
         challenge_id:challengeId,
         user_id:user.id,
@@ -1635,30 +1658,43 @@ const mainUpload=await uploadAsset(uploadFile,"creator-studio");
         submission_url:mainUpload.url,
         submission_status:"submitted"
       });
+
       if(ins.error)throw ins.error;
     }
 
     status(mode==="post"
-      ?"Published! Your photo or video and soundtrack are saved in your portfolio."
+      ?"Published! Your creation and hashtags are saved."
       :"Your challenge entry has been submitted successfully.");
+
     $("title").value="";
     $("description").value="";
+    $("hashtags").value="";
     $("media").value="";
     $("soundtrack").value="";
-    file=null;soundFile=null;
+
+    file=null;
+    soundFile=null;
+
     stopCamera();
     clearPreview();
     revokePreviewUrls();
     document.body.classList.remove("editor-mode");
+
   }catch(e){
     const paths=[mainPath,soundPath].filter(Boolean);
-    if(paths.length)await client.storage.from("talent-media").remove(paths);
+
+    if(paths.length){
+      await client.storage.from("talent-media").remove(paths);
+    }
+
     status("Could not publish: "+e.message,true);
+
   }finally{
     btn.disabled=false;
     btn.textContent=mode==="post"?"Publish to Talent Arena":"Submit challenge entry";
   }
 }
+
 
 /* FILTER ENGINE */
 const filterDefaults={brightness:100,contrast:100,saturation:100,warmth:0,softness:0};
