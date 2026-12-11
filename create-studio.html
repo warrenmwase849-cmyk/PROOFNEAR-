@@ -1578,9 +1578,17 @@ async function publish(){
   }
 
   const title=$("title").value.trim();
-  const caption=$("description").value.trim();
-  const hashtags=$("hashtags").value.trim();
-  const description=[caption,hashtags].filter(Boolean).join("\n\n");
+const caption=$("description").value.trim();
+
+const rawHashtags=$("hashtags").value.trim();
+
+const hashtags=[...new Set(
+  rawHashtags.split(/[,\s]+/)
+    .map(tag=>tag.replace(/^#+/,"").replace(/[^a-zA-Z0-9_]/g,""))
+    .filter(Boolean)
+)].map(tag=>"#"+tag).join(" ");
+
+const description=[caption,hashtags].filter(Boolean).join("\n\n");
 
   if(!title){status("Please add a title.",true);return;}
   if(!file){status("Record a video or choose a photo or video first.",true);return;}
