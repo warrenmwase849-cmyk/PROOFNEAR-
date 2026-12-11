@@ -859,85 +859,29 @@ function drawCameraFrame(){
 
     
 function drawEditorText(ctx,text,width,height){
-  if(!text)return;
+  recorder.onstop=()=>{
+  setRecordingIndicator(false);
 
-  const scale=width/360;
-  const size=Math.max(18,Math.round(editorTextSize*scale));
-  const weight=editorTextStyle==="bold"?"900":"500";
-  const italic=editorTextStyle==="italic"?"italic ":"";
+  if(renderFrame)cancelAnimationFrame(renderFrame);
+  renderFrame=null;
 
-  ctx.save();
-  ctx.font=italic+weight+" "+size+"px Arial";
-  ctx.textAlign="center";
-  ctx.textBaseline="middle";
+  file=new File(
+    chunks,
+    "proofnear-recording.webm",
+    {type:recorder.mimeType||"video/webm"}
+  );
 
-  let textColor=editorTextColor;
-  let background="transparent";
-
-  if(editorTextBackground==="dark"){
-    background="rgba(0,0,0,.8)";
-  }else if(editorTextBackground==="light"){
-    background="rgba(255,255,255,.9)";
-    textColor="#111111";
-  }else if(editorTextBackground==="gold"){
-    background="#f5b544";
-    textColor="#17251d";
+  if(recordingStream){
+    recordingStream.getTracks().forEach(track=>track.stop());
+    recordingStream=null;
   }
 
-  const words=text.split(/\s+/);
-  const lines=[];
-  let line="";
+  recordingCanvas=null;
 
-  for(const word of words){
-    const test=line?line+" "+word:word;
+  previewFile(file);
 
-    if(ctx.measureText(test).width>width*.82&&line){
-      lines.push(line);
-      line=word;
-    }else{
-      line=test;
-    }
-  }
-
-  if(line)lines.push(line);
-
-  const lineHeight=size*1.2;
-  const centerX=width*editorTextX;
-  const centerY=height*editorTextY;
-  const startY=centerY-(lines.length-1)*lineHeight/2;
-  const padding=size*.3;
-
-  if(editorTextBackground!=="none"){
-    const maxLineWidth=Math.max(...lines.map(item=>ctx.measureText(item).width));
-    const boxWidth=maxLineWidth+padding*2;
-    const boxHeight=lines.length*lineHeight+padding*2;
-
-    ctx.fillStyle=background;
-    ctx.fillRect(
-      centerX-boxWidth/2,
-      centerY-boxHeight/2,
-      boxWidth,
-      boxHeight
-    );
-  }
-
-  lines.forEach((item,i)=>{
-    const y=startY+i*lineHeight;
-
-    if(editorTextBackground==="none"){
-      ctx.lineWidth=Math.max(3,size*.12);
-      ctx.strokeStyle="#000000";
-      ctx.strokeText(item,centerX,y);
-    }
-
-    ctx.fillStyle=textColor;
-    ctx.fillText(item,centerX,y);
-  });
-
-  ctx.restore();
-}
-
-
+  status("Your recording is ready! Add text, filters and edits before publishing.");
+};
     recorder.start(1000);
     setRecordingIndicator(true);
     $("record").classList.add("hidden");
