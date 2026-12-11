@@ -90,6 +90,29 @@ h1{margin:7px 0;font-size:31px;line-height:1.15}
   font-size:11px;font-weight:950;letter-spacing:1px;box-shadow:0 5px 20px #0008
 }
 .recording-indicator.active{display:block;animation:recordPulse 1.2s infinite}
+.countdown-overlay{
+  display:none;
+  position:absolute;
+  inset:0;
+  z-index:10;
+  align-items:center;
+  justify-content:center;
+  background:#0005;
+  color:#fff;
+  font-size:clamp(100px,28vw,190px);
+  font-weight:1000;
+  text-shadow:0 5px 25px #000;
+  pointer-events:none;
+}
+.countdown-overlay.active{
+  display:flex;
+  animation:countPulse .8s ease-in-out;
+}
+@keyframes countPulse{
+  0%{transform:scale(.7);opacity:.3}
+  50%{transform:scale(1.08);opacity:1}
+  100%{transform:scale(1);opacity:1}
+}
 @keyframes recordPulse{50%{opacity:.5}}
 
 /* CAMERA TOOLBAR */
