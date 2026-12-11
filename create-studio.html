@@ -1828,25 +1828,47 @@ async function changeZoom(direction){
     status("Camera zoom: "+currentZoom.toFixed(1)+"×");
   }catch(error){status("Could not change zoom: "+error.message,true);}
 }
-
 function runCaptureWithTimer(){
   if(captureTimerHandle){
     clearInterval(captureTimerHandle);
     captureTimerHandle=null;
+    $("countdownOverlay").classList.remove("active");
     $("record").disabled=false;
     status("Capture timer cancelled.");
     return;
   }
-  if(!captureTimer){captureAction();return;}
+
+  if(!captureTimer){
+    captureAction();
+    return;
+  }
+
   let remaining=captureTimer;
+  const overlay=$("countdownOverlay");
+
+  overlay.textContent=remaining;
+  overlay.classList.add("active");
+
   $("record").disabled=true;
-  status("Capture starts in "+remaining+" seconds...");
+  status("Get ready...");
+
   captureTimerHandle=setInterval(()=>{
     remaining--;
-    if(remaining>0){status("Capture starts in "+remaining+" seconds...");return;}
+
+    if(remaining>0){
+      overlay.textContent=remaining;
+      overlay.classList.remove("active");
+      void overlay.offsetWidth;
+      overlay.classList.add("active");
+      return;
+    }
+
     clearInterval(captureTimerHandle);
     captureTimerHandle=null;
+
+    overlay.classList.remove("active");
     $("record").disabled=false;
+
     captureAction();
   },1000);
 }
