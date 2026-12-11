@@ -993,7 +993,10 @@ function drawCameraFrame(){
   status("Your recording is ready! Add text, filters and edits before publishing.");
 };
     recorder.start(1000);
-    setRecordingIndicator(true);
+
+startRecordingDuration(Number($("recordDuration").value));
+
+setRecordingIndicator(true);
     $("record").classList.add("hidden");
     $("stop").classList.remove("hidden");
     status("Recording with your selected filter...");
