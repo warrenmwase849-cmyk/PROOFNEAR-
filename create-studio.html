@@ -412,6 +412,28 @@ body.editor-mode .note{display:block}
   }
   body:not(.editor-mode) .capture-mode{min-width:80px;padding:9px 13px;font-size:10px}
 
+body:not(.editor-mode) .recording-duration-row{
+  position:fixed;
+  top:166px;
+  left:12px;
+  right:68px;
+  z-index:86;
+  margin:0;
+  padding:8px 10px;
+  background:#071f1aee;
+  backdrop-filter:blur(14px);
+  border:1px solid #789486;
+  border-radius:12px;
+}
+body:not(.editor-mode) .recording-duration-row label{
+  font-size:10px;
+}
+body:not(.editor-mode) .recording-duration-row select{
+  max-width:135px;
+  padding:8px;
+  font-size:11px;
+}
+  
   body:not(.editor-mode) .camera-toolbar{
     position:fixed;top:177px;right:10px;z-index:88;
     display:flex;flex-direction:column;gap:8px;margin:0;padding:0;
