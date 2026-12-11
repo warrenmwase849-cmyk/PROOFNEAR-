@@ -530,7 +530,17 @@ body.editor-mode #backToCamera{
       <button class="capture-mode" id="photoMode" type="button">PHOTO</button>
       <button class="capture-mode active" id="videoMode" type="button">VIDEO</button>
     </div>
-
+<div class="recording-duration-row">
+  <label for="recordDuration">VIDEO LENGTH</label>
+  <select id="recordDuration">
+    <option value="15">15 seconds</option>
+    <option value="30">30 seconds</option>
+    <option value="50" selected>50 seconds</option>
+    <option value="60">1 minute</option>
+    <option value="180">3 minutes</option>
+    <option value="0">No limit</option>
+  </select>
+</div>
     <div class="capture-console">
       <button class="gallery-button" id="galleryButton" type="button"><span>▧</span><small>Gallery</small></button>
       <button class="shutter-button" id="record" type="button" disabled aria-label="Record video"><span class="shutter-inner"></span></button>
