@@ -1469,6 +1469,20 @@ liveTimerHandle = setInterval(updateLiveStats, 1000);
 
 async function endLiveBroadcast(){
   $("endLive").disabled = true;
+  if (liveTimerHandle) {
+  clearInterval(liveTimerHandle);
+  liveTimerHandle = null;
+}
+
+const finalDuration = liveStartedAt
+  ? Math.floor((Date.now() - liveStartedAt) / 1000)
+  : 0;
+
+document.getElementById("summaryDuration").textContent =
+  formatLiveDuration(finalDuration);
+
+document.getElementById("summaryPeakViewers").textContent =
+  livePeakViewers;
   $("liveStatus").textContent = "Ending your broadcast...";
 
   try {
