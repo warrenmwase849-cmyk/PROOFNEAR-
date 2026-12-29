@@ -1509,6 +1509,8 @@ document.getElementById("summaryPeakViewers").textContent =
     $("startLive").style.display = "block";
     $("endLive").style.display = "none";
     $("liveStatus").textContent = "Broadcast ended.";
+    document.getElementById("liveSummary").style.display = "flex";
+liveStartedAt = null;
     status("Your LIVE broadcast has ended.");
 
   } catch (error) {
