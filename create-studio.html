@@ -1287,7 +1287,31 @@ async function init(){
 
 let liveRoom = null;
 let liveSessionId = null;
+let liveStartedAt = null;
+let liveTimerHandle = null;
+let livePeakViewers = 0;
 
+function formatLiveDuration(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return String(mins).padStart(2, "0") + ":" +
+         String(secs).padStart(2, "0");
+}
+
+function updateLiveStats() {
+  if (!liveRoom) return;
+
+  const viewers = liveRoom.remoteParticipants.size;
+  livePeakViewers = Math.max(livePeakViewers, viewers);
+
+  document.getElementById("liveViewerCount").textContent = viewers;
+
+  if (liveStartedAt) {
+    const seconds = Math.floor((Date.now() - liveStartedAt) / 1000);
+    document.getElementById("liveTimer").textContent =
+      formatLiveDuration(seconds);
+  }
+}
 async function startLiveBroadcast(){
   const startButton = $("startLive");
   const endButton = $("endLive");
