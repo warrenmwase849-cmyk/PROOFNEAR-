@@ -1231,7 +1231,14 @@ async function startLiveBroadcast(){
       body: { roomName }
     });
 
-    if (tokenResult.error) throw tokenResult.error;
+    if (tokenResult.error) {
+  let message = tokenResult.error.message;
+  try {
+    const details = await tokenResult.error.context.json();
+    if (details?.error) message = details.error;
+  } catch (e) {}
+  throw new Error(message);
+}
 
     const tokenData = tokenResult.data;
 
