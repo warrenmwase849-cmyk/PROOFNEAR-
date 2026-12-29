@@ -2323,14 +2323,31 @@ window.addEventListener("popstate",()=>{
   if(!leaveStudio())history.pushState({proofnearStudio:true},"",location.href);
 });
 
-$("postTab").addEventListener("click",()=>setMode("post"));
-  $("liveTab").addEventListener("click",()=>{
+$("postTab").addEventListener("click",()=>{
+  $("livePanel").classList.add("hidden");
+  document.querySelector(".studio").classList.remove("hidden");
+  setMode("post");
+});
+
+$("liveTab").addEventListener("click",()=>{
   $("livePanel").classList.remove("hidden");
+  document.querySelector(".studio").classList.add("hidden");
+
   $("liveTab").classList.add("active");
   $("postTab").classList.remove("active");
   $("challengeTab").classList.remove("active");
+
+  $("livePanel").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 });
-$("challengeTab").addEventListener("click",()=>setMode("challenge"));
+
+$("challengeTab").addEventListener("click",()=>{
+  $("livePanel").classList.add("hidden");
+  document.querySelector(".studio").classList.remove("hidden");
+  setMode("challenge");
+});
 $("openCamera").addEventListener("click",openCamera);
 $("record").addEventListener("click",runCaptureWithTimer);
 $("photoMode").addEventListener("click",()=>setCaptureMode("photo"));
