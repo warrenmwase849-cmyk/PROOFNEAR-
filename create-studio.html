@@ -2324,6 +2324,12 @@ window.addEventListener("popstate",()=>{
 });
 
 $("postTab").addEventListener("click",()=>setMode("post"));
+  $("liveTab").addEventListener("click",()=>{
+  $("livePanel").classList.remove("hidden");
+  $("liveTab").classList.add("active");
+  $("postTab").classList.remove("active");
+  $("challengeTab").classList.remove("active");
+});
 $("challengeTab").addEventListener("click",()=>setMode("challenge"));
 $("openCamera").addEventListener("click",openCamera);
 $("record").addEventListener("click",runCaptureWithTimer);
