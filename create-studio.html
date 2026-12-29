@@ -1235,7 +1235,7 @@ async function startLiveBroadcast(){
 
     const tokenData = tokenResult.data;
 
-    if (!tokenData || !tokenData.token || !tokenData.serverUrl) {
+    if (!tokenData || !tokenData.jwt || !tokenData.serverUrl) {
       throw new Error("The LIVE token response is incomplete.");
     }
 
