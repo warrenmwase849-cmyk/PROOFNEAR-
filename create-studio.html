@@ -1406,7 +1406,21 @@ async function startLiveBroadcast(){
     });
 
     await liveRoom.connect(tokenData.serverUrl, tokenData.jwt);
+liveStartedAt = Date.now();
+livePeakViewers = 0;
 
+liveRoom.on(
+  LivekitClient.RoomEvent.ParticipantConnected,
+  updateLiveStats
+);
+
+liveRoom.on(
+  LivekitClient.RoomEvent.ParticipantDisconnected,
+  updateLiveStats
+);
+
+updateLiveStats();
+liveTimerHandle = setInterval(updateLiveStats, 1000);
     await liveRoom.localParticipant.setCameraEnabled(true);
     await liveRoom.localParticipant.setMicrophoneEnabled(true);
 
