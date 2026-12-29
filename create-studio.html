@@ -1406,6 +1406,7 @@ async function startLiveBroadcast(){
     });
 
     await liveRoom.connect(tokenData.serverUrl, tokenData.jwt);
+    
 liveStartedAt = Date.now();
 livePeakViewers = 0;
 
