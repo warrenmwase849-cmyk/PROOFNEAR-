@@ -1248,7 +1248,7 @@ async function startLiveBroadcast(){
       dynacast: true
     });
 
-    await liveRoom.connect(tokenData.serverUrl, tokenData.token);
+    await liveRoom.connect(tokenData.serverUrl, tokenData.jwt);
 
     await liveRoom.localParticipant.setCameraEnabled(true);
     await liveRoom.localParticipant.setMicrophoneEnabled(true);
