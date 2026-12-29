@@ -528,6 +528,120 @@ body.editor-mode #backToCamera{
 .countdown-overlay.recording-duration{
   font-size:clamp(34px,10vw,58px);
 }
+  /* PROOFNEAR FULL-SCREEN LIVE */
+#livePanel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: #000;
+  z-index: 99999;
+  overflow: hidden;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+
+#livePanel.hidden {
+  display: none;
+}
+
+#livePreview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  border-radius: 0;
+  display: block;
+  transform: none;
+}
+
+.live-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(14px + env(safe-area-inset-top)) 14px 14px;
+  z-index: 2;
+  background: linear-gradient(#0009, transparent);
+}
+
+.live-indicator {
+  background: #d71935;
+  color: white;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-weight: 900;
+}
+
+.live-stat {
+  color: white;
+  background: #0008;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-weight: 800;
+}
+
+#exitLive {
+  background: #0008;
+  color: white;
+  border: 0;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 25px;
+}
+
+.live-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 35px 16px calc(20px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #000b);
+}
+
+#liveStatus {
+  color: white;
+  font-weight: 700;
+}
+
+#startLive,
+#endLive,
+#closeLiveSummary {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 900;
+  color: white;
+  background: #c5323d;
+}
+
+#liveSummary {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #09241d;
+  color: white;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#liveSummary[style*="display:none"] {
+  display: none !important;
+}
 </style>
 </head>
 
