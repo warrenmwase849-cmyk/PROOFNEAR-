@@ -1159,6 +1159,183 @@ async function init(){
   await loadChallenges();
 }
 
+let liveRoom = null;
+let liveSessionId = null;
+
+async function startLiveBroadcast(){
+  const startButton = $("startLive");
+  const endButton = $("endLive");
+  const preview = $("livePreview");
+  const liveStatus = $("liveStatus");
+
+  startButton.disabled = true;
+  liveStatus.textContent = "Preparing your LIVE broadcast...";
+
+  try {
+    if (!user || !profile || profile.approval_status !== "approved") {
+      throw new Error("An approved creator account is required.");
+    }
+
+    if (!window.LivekitClient) {
+      throw new Error("LiveKit SDK did not load. Refresh and try again.");
+    }
+
+    const roomName = `proofnear-live-${user.id}`;
+
+    // Reuse this creator's existing session or create one.
+    const existing = await client
+      .from("live_sessions")
+      .select("id, status")
+      .eq("creator_id", user.id)
+      .eq("room_name", roomName)
+      .maybeSingle();
+
+    if (existing.error) throw existing.error;
+
+    let session;
+
+    if (existing.data) {
+      const updated = await client
+        .from("live_sessions")
+        .update({
+          status: "live",
+          started_at: new Date().toISOString(),
+          ended_at: null
+        })
+        .eq("id", existing.data.id)
+        .select("id")
+        .single();
+
+      if (updated.error) throw updated.error;
+      session = updated.data;
+    } else {
+      const created = await client
+        .from("live_sessions")
+        .insert({
+          creator_id: user.id,
+          room_name: roomName,
+          status: "live"
+        })
+        .select("id")
+        .single();
+
+      if (created.error) throw created.error;
+      session = created.data;
+    }
+
+    liveSessionId = session.id;
+
+    liveStatus.textContent = "Connecting to LiveKit...";
+
+    const tokenResult = await client.functions.invoke("livekit-token", {
+      body: { roomName }
+    });
+
+    if (tokenResult.error) throw tokenResult.error;
+
+    const tokenData = tokenResult.data;
+
+    if (!tokenData || !tokenData.token || !tokenData.serverUrl) {
+      throw new Error("The LIVE token response is incomplete.");
+    }
+
+    if (tokenData.canPublish !== true) {
+      throw new Error("Your account is not allowed to publish LIVE.");
+    }
+
+    liveRoom = new LivekitClient.Room({
+      adaptiveStream: true,
+      dynacast: true
+    });
+
+    await liveRoom.connect(tokenData.serverUrl, tokenData.token);
+
+    await liveRoom.localParticipant.setCameraEnabled(true);
+    await liveRoom.localParticipant.setMicrophoneEnabled(true);
+
+    const videoPublication = Array.from(
+      liveRoom.localParticipant.videoTrackPublications.values()
+    ).find(publication => publication.track);
+
+    if (videoPublication && videoPublication.track) {
+      videoPublication.track.attach(preview);
+      preview.style.display = "block";
+    }
+
+    startButton.style.display = "none";
+    endButton.style.display = "block";
+    liveStatus.textContent = "🔴 You are LIVE!";
+    status("Your LIVE broadcast has started.");
+
+  } catch (error) {
+    liveStatus.textContent = "Could not start LIVE: " + error.message;
+    status("LIVE error: " + error.message, true);
+
+    if (liveRoom) {
+      await liveRoom.disconnect();
+      liveRoom = null;
+    }
+
+    if (liveSessionId) {
+      await client
+        .from("live_sessions")
+        .update({
+          status: "ended",
+          ended_at: new Date().toISOString()
+        })
+        .eq("id", liveSessionId);
+
+      liveSessionId = null;
+    }
+
+    startButton.style.display = "block";
+    endButton.style.display = "none";
+  } finally {
+    startButton.disabled = false;
+  }
+}
+
+async function endLiveBroadcast(){
+  $("endLive").disabled = true;
+  $("liveStatus").textContent = "Ending your broadcast...";
+
+  try {
+    if (liveRoom) {
+      await liveRoom.disconnect();
+      liveRoom = null;
+    }
+
+    if (liveSessionId) {
+      const result = await client
+        .from("live_sessions")
+        .update({
+          status: "ended",
+          ended_at: new Date().toISOString()
+        })
+        .eq("id", liveSessionId);
+
+      if (result.error) throw result.error;
+      liveSessionId = null;
+    }
+
+    $("livePreview").srcObject = null;
+    $("livePreview").style.display = "none";
+    $("startLive").style.display = "block";
+    $("endLive").style.display = "none";
+    $("liveStatus").textContent = "Broadcast ended.";
+    status("Your LIVE broadcast has ended.");
+
+  } catch (error) {
+    $("liveStatus").textContent = "Could not end LIVE: " + error.message;
+    status("LIVE error: " + error.message, true);
+  } finally {
+    $("endLive").disabled = false;
+  }
+}
+
+$("startLive").addEventListener("click", startLiveBroadcast);
+$("endLive").addEventListener("click", endLiveBroadcast);
+  
 function kind(f){
   if(f.type.startsWith("video/"))return "Video";
   if(f.type.startsWith("image/"))return "Image";
